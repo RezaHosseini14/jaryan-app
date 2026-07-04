@@ -1,0 +1,34 @@
+{
+  "name": "jaryan",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run env:sync && concurrently -n backend,frontend -c blue,green \"npm run dev -w @jaryan/backend\" \"npm run dev -w @jaryan/frontend\"",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "env:sync": "node -e \"require('fs').copyFileSync('.env','apps/backend/.env')\"",
+    "db:migrate": "npm run env:sync && npm run db:migrate -w @jaryan/backend",
+    "db:seed": "npm run env:sync && npm run db:seed -w @jaryan/backend",
+    "dev:backend": "npm run env:sync && npm run dev -w @jaryan/backend",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
+    "postinstall": "npm run build -w @jaryan/shared && npm run db:generate -w @jaryan/backend"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.62.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

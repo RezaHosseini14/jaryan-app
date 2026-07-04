@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand */
+  --color-primary: #006b3f;
+  --color-primary-hover: #005533;
+  --color-primary-soft: #e6f4ee;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #e8a317;
+  --color-accent-hover: #d4920f;
+  --color-accent-foreground: #111111;
+  --color-brand-ink: #000000;
+  --color-brand-paper: #ffffff;
+
+  /* Surfaces */
+  --color-background: #ffffff;
+  --color-foreground: #0f172a;
+  --color-secondary: #f1f5f9;
+  --color-secondary-foreground: #0f172a;
+  --color-muted: #f4f7f5;
+  --color-muted-foreground: #5b6b63;
+  --color-border: #d9e3dd;
+  --color-card: #ffffff;
+  --color-card-foreground: #0f172a;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+
+  /* Shimmer tokens — soft surfaces with brand-tinted highlight */
+  --shimmer-base: #eaf2ee;
+  --shimmer-mid: #dfeae4;
+  --shimmer-highlight: rgba(255, 255, 255, 0.9);
+  --shimmer-glow: rgba(0, 107, 63, 0.08);
+}
+
+.dark {
+  --color-primary: #1f9a5c;
+  --color-primary-hover: #27b06b;
+  --color-primary-soft: #123528;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #f0b429;
+  --color-accent-hover: #f5c14d;
+  --color-accent-foreground: #111111;
+  --color-brand-ink: #000000;
+  --color-brand-paper: #ffffff;
+
+  --color-background: #0b1410;
+  --color-foreground: #f3faf6;
+  --color-secondary: #15241c;
+  --color-secondary-foreground: #f3faf6;
+  --color-muted: #15241c;
+  --color-muted-foreground: #9bb5a7;
+  --color-border: #24382d;
+  --color-card: #101c16;
+  --color-card-foreground: #f3faf6;
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+
+  --shimmer-base: #132019;
+  --shimmer-mid: #1a2c22;
+  --shimmer-highlight: rgba(240, 180, 41, 0.12);
+  --shimmer-glow: rgba(31, 154, 92, 0.14);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-yekan-bakh), Tahoma, Arial, sans-serif;
+  }
+}
+
+@layer components {
+  .dashboard-shell {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 42%),
+      radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 36%),
+      radial-gradient(circle at 80% 88%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 40%),
+      var(--color-background);
+  }
+
+  .glass-panel {
+    background: color-mix(in srgb, var(--color-card) 72%, transparent);
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+    box-shadow:
+      0 10px 40px rgba(15, 23, 42, 0.08),
+      0 2px 10px rgba(15, 23, 42, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .dark .glass-panel {
+    background: color-mix(in srgb, var(--color-card) 62%, transparent);
+    border-color: color-mix(in srgb, var(--color-border) 80%, transparent);
+    box-shadow:
+      0 16px 48px rgba(0, 0, 0, 0.35),
+      0 2px 10px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-dropdown {
+    background: color-mix(in srgb, var(--color-card) 68%, transparent);
+    backdrop-filter: blur(28px) saturate(185%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    border: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+    box-shadow:
+      0 20px 50px rgba(15, 23, 42, 0.12),
+      0 8px 24px rgba(15, 23, 42, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .dark .glass-dropdown {
+    background: color-mix(in srgb, var(--color-card) 55%, transparent);
+    border-color: color-mix(in srgb, var(--color-border) 65%, transparent);
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.45),
+      0 8px 24px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+      110deg,
+      var(--shimmer-base) 0%,
+      var(--shimmer-mid) 45%,
+      var(--shimmer-base) 100%
+    );
+    background-size: 220% 100%;
+    animation:
+      shimmer-wave 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite,
+      shimmer-breathe 2.4s ease-in-out infinite;
+  }
+
+  .shimmer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      transparent 38%,
+      var(--shimmer-glow) 48%,
+      var(--shimmer-highlight) 50%,
+      var(--shimmer-glow) 52%,
+      transparent 62%,
+      transparent 100%
+    );
+    background-size: 220% 100%;
+    animation: shimmer-wave 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    pointer-events: none;
+  }
+
+  .shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+
+  .dark .shimmer::after {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .shimmer-stagger-1 {
+    animation-delay: 0ms, 0ms;
+  }
+
+  .shimmer-stagger-1::before {
+    animation-delay: 0ms;
+  }
+
+  .shimmer-stagger-2 {
+    animation-delay: 90ms, 90ms;
+  }
+
+  .shimmer-stagger-2::before {
+    animation-delay: 90ms;
+  }
+
+  .shimmer-stagger-3 {
+    animation-delay: 180ms, 180ms;
+  }
+
+  .shimmer-stagger-3::before {
+    animation-delay: 180ms;
+  }
+
+  .shimmer-stagger-4 {
+    animation-delay: 270ms, 270ms;
+  }
+
+  .shimmer-stagger-4::before {
+    animation-delay: 270ms;
+  }
+
+  .shimmer-stagger-5 {
+    animation-delay: 360ms, 360ms;
+  }
+
+  .shimmer-stagger-5::before {
+    animation-delay: 360ms;
+  }
+}
+
+@keyframes shimmer-wave {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes shimmer-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.82;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer,
+  .shimmer::before {
+    animation: none;
+    background-position: 50% 0;
+    opacity: 0.9;
+  }
+}

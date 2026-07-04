@@ -1,0 +1,88 @@
+import { join } from 'path';
+
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+
+import { appConfig, jwtConfig, redisConfig } from './config/configuration';
+import { minioConfig } from './config/minio.config';
+import { AuditLogsModule } from './features/audit-logs/audit-logs.module';
+import { AuthModule } from './features/auth/auth.module';
+import { EventsModule } from './features/events/events.module';
+import { HealthModule } from './features/health/health.module';
+import { MediaModule } from './features/media/media.module';
+import { UsersModule } from './features/users/users.module';
+
+import { GlobalExceptionFilter } from './shared/filters/global-exception.filter';
+import { JwtAuthGuard } from './shared/guards/jwt-auth.guard';
+import { PermissionsGuard } from './shared/guards/permissions.guard';
+import { RolesGuard } from './shared/guards/roles.guard';
+import { OwnershipGuard } from './shared/guards/ownership.guard';
+import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
+import { ResponseMappingInterceptor } from './shared/interceptors/response-mapping.interceptor';
+import { PrismaModule } from './shared/prisma/prisma.module';
+import { RedisModule } from './shared/redis/redis.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: [
+        join(__dirname, '../.env'),
+        join(process.cwd(), '.env'),
+        join(process.cwd(), '../../.env'),
+      ],
+      load: [appConfig, jwtConfig, redisConfig, minioConfig],
+    }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
+    PrismaModule,
+    RedisModule,
+    AuthModule,
+    AuditLogsModule,
+    EventsModule,
+    MediaModule,
+    UsersModule,
+    HealthModule,
+  ],
+  providers: [
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionsGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: OwnershipGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ResponseMappingInterceptor,
+    },
+  ],
+})
+export class AppModule {}

@@ -1,0 +1,145 @@
+# Public images are pulled from ArvanCloud Iranian registry mirror.
+# Format: docker.arvancloud.ir/library/<image> for official images
+#         docker.arvancloud.ir/<org>/<image> for third-party images
+
+services:
+  postgres:
+    image: docker.arvancloud.ir/library/postgres:16-alpine
+    container_name: jaryan-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jaryan
+      POSTGRES_PASSWORD: jaryan
+      POSTGRES_DB: jaryan
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jaryan -d jaryan']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jaryan-network
+
+  redis:
+    image: docker.arvancloud.ir/library/redis:7-alpine
+    container_name: jaryan-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jaryan-network
+
+  minio:
+    image: docker.arvancloud.ir/minio/minio:latest
+    container_name: jaryan-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: jaryan
+      MINIO_ROOT_PASSWORD: jaryan-secret-key
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - jaryan-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: jaryan-backend
+    restart: unless-stopped
+    profiles:
+      - full
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://jaryan:jaryan@postgres:5432/jaryan?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
+      BACKEND_PORT: 4000
+      CORS_ORIGIN: http://localhost:3000
+      COOKIE_SECURE: 'false'
+    ports:
+      - '4000:4000'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:4000/api/v1/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - jaryan-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    container_name: jaryan-frontend
+    restart: unless-stopped
+    profiles:
+      - full
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    ports:
+      - '3000:3000'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - jaryan-network
+
+  nginx:
+    image: docker.arvancloud.ir/library/nginx:alpine
+    container_name: jaryan-nginx
+    restart: unless-stopped
+    profiles:
+      - full
+    depends_on:
+      - frontend
+      - backend
+    ports:
+      - '80:80'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - jaryan-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+
+networks:
+  jaryan-network:
+    driver: bridge

@@ -1,0 +1,72 @@
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as Minio from 'minio';
+
+import type {
+  IStorageGetResult,
+  IStorageProvider,
+  IStoragePutInput,
+} from './storage.interface';
+
+@Injectable()
+export class MinioStorageProvider implements IStorageProvider, OnModuleInit {
+  private readonly logger = new Logger(MinioStorageProvider.name);
+  private readonly client: Minio.Client;
+  private readonly bucket: string;
+
+  constructor(private readonly configService: ConfigService) {
+    const endpoint = this.configService.get<string>('minio.endpoint', 'localhost');
+    const port = this.configService.get<number>('minio.port', 9000);
+    const accessKey = this.configService.get<string>('minio.accessKey', 'jaryan');
+    const secretKey = this.configService.get<string>('minio.secretKey', 'jaryan-secret-key');
+    const useSsl = this.configService.get<boolean>('minio.useSsl', false);
+    this.bucket = this.configService.get<string>('minio.bucket', 'jaryan-media');
+
+    this.client = new Minio.Client({
+      endPoint: endpoint,
+      port,
+      useSSL: useSsl,
+      accessKey,
+      secretKey,
+    });
+  }
+
+  async onModuleInit(): Promise<void> {
+    try {
+      await this.ensureBucket();
+    } catch (error) {
+      this.logger.warn(
+        `MinIO bucket initialization failed: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+    }
+  }
+
+  async ensureBucket(): Promise<void> {
+    const bucketExists = await this.client.bucketExists(this.bucket);
+
+    if (!bucketExists) {
+      await this.client.makeBucket(this.bucket);
+    }
+  }
+
+  async putObject(input: IStoragePutInput): Promise<void> {
+    await this.client.putObject(this.bucket, input.key, input.buffer, input.size, {
+      'Content-Type': input.mimeType,
+    });
+  }
+
+  async getObject(key: string): Promise<IStorageGetResult> {
+    const stream = await this.client.getObject(this.bucket, key);
+    const stat = await this.client.statObject(this.bucket, key);
+    const mimeType =
+      typeof stat.metaData?.['content-type'] === 'string'
+        ? stat.metaData['content-type']
+        : 'application/octet-stream';
+
+    return {
+      stream,
+      size: stat.size,
+      mimeType,
+    };
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+.git
+.next
+dist
+coverage
+*.md
+.env
+.env.*
+!.env.example
+docs
+.cursor
