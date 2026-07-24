@@ -3,8 +3,11 @@
 import { CONTENT_STATUSES, type ContentStatus } from '@jaryan/shared';
 
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Icon } from '@/components/ui/icon';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
 
 export interface IEventsFilterValues {
@@ -41,40 +44,49 @@ export function EventsFilters({ values, onChange, onReset }: IEventsFiltersProps
 
       <div className="space-y-1.5">
         <Label htmlFor="events-status">{t('dashboardEvents.status')}</Label>
-        <select
+        <Select
           id="events-status"
-          value={values.status}
-          onChange={(event) => updateField('status', event.target.value)}
-          className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <option value="">{t('dashboardEvents.allStatuses')}</option>
-          <option value={CONTENT_STATUSES.DRAFT}>{t('dashboardEvents.statusDraft')}</option>
-          <option value={CONTENT_STATUSES.PUBLISHED}>
-            {t('dashboardEvents.statusPublished')}
-          </option>
-          <option value={CONTENT_STATUSES.ARCHIVED}>
-            {t('dashboardEvents.statusArchived')}
-          </option>
-        </select>
+          value={values.status || undefined}
+          placeholder={t('dashboardEvents.allStatuses')}
+          isClearable
+          options={[
+            {
+              value: CONTENT_STATUSES.DRAFT,
+              label: t('dashboardEvents.statusDraft'),
+              icon: <Icon name="edit" className="text-base" />,
+            },
+            {
+              value: CONTENT_STATUSES.PUBLISHED,
+              label: t('dashboardEvents.statusPublished'),
+              icon: <Icon name="publish" className="text-base" />,
+            },
+            {
+              value: CONTENT_STATUSES.ARCHIVED,
+              label: t('dashboardEvents.statusArchived'),
+              icon: <Icon name="archive" className="text-base" />,
+            },
+          ]}
+          onValueChange={(status) =>
+            updateField('status', (status ?? '') as IEventsFilterValues['status'])
+          }
+        />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="events-from">{t('dashboardEvents.from')}</Label>
-        <Input
+        <DatePicker
           id="events-from"
-          type="date"
           value={values.from}
-          onChange={(event) => updateField('from', event.target.value)}
+          onChange={(nextValue) => updateField('from', nextValue)}
         />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="events-to">{t('dashboardEvents.to')}</Label>
-        <Input
+        <DatePicker
           id="events-to"
-          type="date"
           value={values.to}
-          onChange={(event) => updateField('to', event.target.value)}
+          onChange={(nextValue) => updateField('to', nextValue)}
         />
       </div>
 

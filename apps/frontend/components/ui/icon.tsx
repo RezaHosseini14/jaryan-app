@@ -14,24 +14,28 @@ export type IconName =
   | 'archive'
   | 'eye'
   | 'eye-closed'
-  | 'users';
-
-interface IIconProps {
+  | 'users'
+  | 'gallery'
+  | 'gallery-bold-duotone'
+  | 'video'
+  | 'videos-bold-duotone'
+  | 'audio'
+  | 'audios-bold-duotone'
+  | 'location'
+  | 'share-bold-duotone'
+  | 'sun-bold-duotone'
+  | 'moon-bold-duotone'
+  | 'global-bold-duotone'
+  | 'check'
+  | 'close';
+export function Icon({
+  name,
+  className,
+}: {
   readonly name: IconName;
   readonly className?: string;
-}
-
-/**
- * Iconify Solar icons (bold) via CSS mask — no packages.
- *
- * @example
- * <Icon name="events" className="text-primary text-lg" />
- */
-export function Icon({ name, className }: IIconProps) {
+}) {
   return (
-    <span
-      className={cn('jaryan-icon', `jaryan-icon-${name}`, className)}
-      aria-hidden="true"
-    />
+    <span className={cn('jaryan-icon', `jaryan-icon-${name}`, className)} aria-hidden="true" />
   );
 }

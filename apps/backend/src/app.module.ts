@@ -1,20 +1,26 @@
 import { join } from 'path';
 
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { appConfig, jwtConfig, redisConfig } from './config/configuration';
+import { encryptionConfig } from './config/encryption.config';
 import { minioConfig } from './config/minio.config';
+import { storageConfig } from './config/storage.config';
 import { AuditLogsModule } from './features/audit-logs/audit-logs.module';
 import { AuthModule } from './features/auth/auth.module';
 import { EventsModule } from './features/events/events.module';
 import { HealthModule } from './features/health/health.module';
+import { InventoryModule } from './features/inventory/inventory.module';
 import { MediaModule } from './features/media/media.module';
 import { UsersModule } from './features/users/users.module';
 
 import { GlobalExceptionFilter } from './shared/filters/global-exception.filter';
+import { EncryptionMiddleware } from './shared/encryption/encryption.middleware';
+import { EncryptionModule } from './shared/encryption/encryption.module';
+import { EncryptionInterceptor } from './shared/encryption/encryption.interceptor';
 import { JwtAuthGuard } from './shared/guards/jwt-auth.guard';
 import { PermissionsGuard } from './shared/guards/permissions.guard';
 import { RolesGuard } from './shared/guards/roles.guard';
@@ -33,7 +39,7 @@ import { RedisModule } from './shared/redis/redis.module';
         join(process.cwd(), '.env'),
         join(process.cwd(), '../../.env'),
       ],
-      load: [appConfig, jwtConfig, redisConfig, minioConfig],
+      load: [appConfig, jwtConfig, redisConfig, minioConfig, storageConfig, encryptionConfig],
     }),
     ThrottlerModule.forRoot([
       {
@@ -43,9 +49,11 @@ import { RedisModule } from './shared/redis/redis.module';
     ]),
     PrismaModule,
     RedisModule,
+    EncryptionModule,
     AuthModule,
     AuditLogsModule,
     EventsModule,
+    InventoryModule,
     MediaModule,
     UsersModule,
     HealthModule,
@@ -77,6 +85,10 @@ import { RedisModule } from './shared/redis/redis.module';
     },
     {
       provide: APP_INTERCEPTOR,
+      useClass: EncryptionInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
     },
     {
@@ -85,4 +97,10 @@ import { RedisModule } from './shared/redis/redis.module';
     },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer
+      .apply(EncryptionMiddleware)
+      .forRoutes({ path: '*', method: RequestMethod.ALL });
+  }
+}

@@ -40,8 +40,12 @@ apps/backend/prisma/*.db-journal
 # Docker
 docker-data/
 
+# Local media uploads (development)
+apps/backend/storage/
+
 # Misc
 *.tsbuildinfo
 .turbo
 
 .cursor
+.agents

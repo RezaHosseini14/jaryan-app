@@ -438,6 +438,20 @@ export function DashboardOverviewPage() {
         </div>
       </section>
 
+      {/* <div className="flex items-center flex-col w-[30rem]">
+        <div className="flex items-center w-full h-12">
+          <div className="bg-white rounded-t-2xl h-full flex-1"></div>
+          <div className="invertedRadius rounded-b-2xl p-5 w-16 h-full relative grid place-content-center">
+            <BrandLogo className="size-20 justify-center mb-4" />
+          </div>
+          <div className="bg-white rounded-t-2xl h-full flex-1"></div>
+        </div>
+        <div className="bg-white rounded-b-2xl w-[30rem] h-96"></div>
+      </div>
+
+      <div className="w-[30rem] h-96 inverted-radius"></div>
+      <div className="w-[30rem] h-96 notch"></div> */}
+
       {shouldShowQuickActionsSection ? (
         <section aria-busy={isUserLoading}>
           <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">

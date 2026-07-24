@@ -11,6 +11,7 @@ import {
   EVENT_SORT_FIELDS,
   SORT_ORDERS,
   generateSlug,
+  normalizeMediaFilename,
   type ICreateEventInput,
   type IEvent,
   type IEventCategorySummary,
@@ -301,10 +302,18 @@ export class EventsService {
     }
 
     if (mediaIds.size > 0) {
-      const mediaCount = await this.eventsRepository.countActiveMedia([...mediaIds]);
+      const mediaRecords = await this.eventsRepository.findActiveMediaRecords([...mediaIds]);
 
-      if (mediaCount !== mediaIds.size) {
+      if (mediaRecords.length !== mediaIds.size) {
         throw new BadRequestException('One or more media references are invalid');
+      }
+
+      if (input.coverImageId) {
+        const coverMedia = mediaRecords.find((record) => record.id === input.coverImageId);
+
+        if (coverMedia && coverMedia.type !== 'image') {
+          throw new BadRequestException('Cover image must be an image file');
+        }
       }
     }
 
@@ -417,7 +426,7 @@ export class EventsService {
     return {
       id: media.id,
       filename: media.filename,
-      originalName: media.originalName,
+      originalName: normalizeMediaFilename(media.originalName),
       mimeType: media.mimeType,
       type: media.type as MediaType,
       path: media.path,

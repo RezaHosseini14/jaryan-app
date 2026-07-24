@@ -9,7 +9,14 @@ export const authService = {
       '/auth/login',
       credentials,
     );
-    setAccessToken(response.data.data.accessToken);
+
+    const accessToken = response.data?.data?.accessToken;
+
+    if (!accessToken) {
+      throw new Error('Login response did not include an access token');
+    }
+
+    setAccessToken(accessToken);
     return response.data.data;
   },
 

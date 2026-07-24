@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
@@ -60,21 +61,19 @@ export function AuditLogsFilters({ values, onChange, onReset }: IAuditLogsFilter
 
       <div className="space-y-1.5">
         <Label htmlFor="audit-from">{t('auditLogs.from')}</Label>
-        <Input
+        <DatePicker
           id="audit-from"
-          type="date"
           value={values.from}
-          onChange={(event) => updateField('from', event.target.value)}
+          onChange={(nextValue) => updateField('from', nextValue)}
         />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="audit-to">{t('auditLogs.to')}</Label>
-        <Input
+        <DatePicker
           id="audit-to"
-          type="date"
           value={values.to}
-          onChange={(event) => updateField('to', event.target.value)}
+          onChange={(nextValue) => updateField('to', nextValue)}
         />
       </div>
 

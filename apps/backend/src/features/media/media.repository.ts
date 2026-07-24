@@ -43,4 +43,44 @@ export class MediaRepository {
       },
     });
   }
+
+  async countBlockingReferences(id: string): Promise<number> {
+    const [assetCount, financialAttachmentCount] = await Promise.all([
+      this.prisma.asset.count({
+        where: {
+          photoId: id,
+        },
+      }),
+      this.prisma.financialAttachment.count({
+        where: {
+          mediaId: id,
+        },
+      }),
+    ]);
+
+    return assetCount + financialAttachmentCount;
+  }
+
+  async softDeleteWithUnlink(id: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.eventMedia.deleteMany({
+        where: { mediaId: id },
+      }),
+      this.prisma.articleMedia.deleteMany({
+        where: { mediaId: id },
+      }),
+      this.prisma.event.updateMany({
+        where: { coverImageId: id },
+        data: { coverImageId: null },
+      }),
+      this.prisma.article.updateMany({
+        where: { coverImageId: id },
+        data: { coverImageId: null },
+      }),
+      this.prisma.media.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+      }),
+    ]);
+  }
 }

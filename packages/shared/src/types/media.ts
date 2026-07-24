@@ -16,3 +16,20 @@ export interface IMedia {
   readonly createdAt: string;
   readonly updatedAt: string;
 }
+
+export interface IMediaUploadFailure {
+  readonly originalName: string;
+  readonly message: string;
+}
+
+export interface IMediaUploadItemResult {
+  readonly originalName: string;
+  readonly media: IMedia | null;
+  readonly message: string | null;
+}
+
+export interface IMediaUploadBatchData {
+  readonly items: ReadonlyArray<IMediaUploadItemResult>;
+  readonly succeeded: ReadonlyArray<IMedia>;
+  readonly failures: ReadonlyArray<IMediaUploadFailure>;
+}

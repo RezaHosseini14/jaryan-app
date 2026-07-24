@@ -13,7 +13,14 @@ async function bootstrap(): Promise<void> {
     origin: corsOrigin,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Jaryan-Encrypted'],
+    exposedHeaders: [
+      'X-Jaryan-Encrypted',
+      'Content-Range',
+      'Accept-Ranges',
+      'Content-Length',
+      'Content-Type',
+    ],
   });
 
   app.use(cookieParser());

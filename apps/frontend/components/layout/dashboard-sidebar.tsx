@@ -19,7 +19,6 @@ import { cn } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleSidebar } from '@/store/slices/sidebar-slice';
 
-
 function isSidebarLinkActive(pathname: string, href: string, isExact: boolean): boolean {
   if (isExact) {
     return pathname === href;
@@ -35,8 +34,9 @@ export function DashboardSidebar() {
   const { t, locale } = useTranslations();
   const direction = getLocaleDirection(locale);
   const { data: currentUser } = useCurrentUser();
-  const canManageUsers =
-    currentUser?.role.permissions.includes(PERMISSIONS.USERS_READ) ?? false;
+  const canManageUsers = currentUser?.role.permissions.includes(PERMISSIONS.USERS_READ) ?? false;
+  const canManageInventory =
+    currentUser?.role.permissions.includes(PERMISSIONS.INVENTORY_READ) ?? false;
 
   const sidebarLinks = useMemo(() => {
     const links: Array<{
@@ -57,19 +57,23 @@ export function DashboardSidebar() {
         iconName: 'events',
         isExact: false,
       },
-      {
+    ];
+
+    if (canManageInventory) {
+      links.push({
         href: withLocale(locale, '/dashboard/inventory'),
         label: t('nav.inventory'),
         iconName: 'inventory',
         isExact: false,
-      },
-      {
-        href: withLocale(locale, '/dashboard/accounting'),
-        label: t('nav.accounting'),
-        iconName: 'accounting',
-        isExact: false,
-      },
-    ];
+      });
+    }
+
+    links.push({
+      href: withLocale(locale, '/dashboard/accounting'),
+      label: t('nav.accounting'),
+      iconName: 'accounting',
+      isExact: false,
+    });
 
     if (canManageUsers) {
       links.push({
@@ -96,7 +100,7 @@ export function DashboardSidebar() {
     );
 
     return links;
-  }, [canManageUsers, locale, t]);
+  }, [canManageInventory, canManageUsers, locale, t]);
 
   const mobileHiddenClass =
     direction === 'rtl' ? 'max-md:translate-x-[120%]' : 'max-md:-translate-x-[120%]';
@@ -151,9 +155,7 @@ export function DashboardSidebar() {
           ))}
         </nav>
 
-        <div className="px-2 pb-2">
-          <UserProfileMenu />
-        </div>
+        <div className="px-2 pb-2"></div>
       </aside>
     </>
   );
@@ -163,10 +165,10 @@ export function DashboardTopBar() {
   const { t } = useTranslations();
 
   return (
-    <header className="glass-panel flex h-14 shrink-0 items-center rounded-3xl px-5 md:h-16 md:px-6">
-      <div className="text-sm font-medium text-muted-foreground">
-        {t('dashboard.adminLabel')}
-      </div>
+    <header className="glass-panel flex h-14 shrink-0 items-center justify-between rounded-3xl px-5 md:h-16 md:px-6">
+      <div className="text-sm font-medium text-muted-foreground">{t('dashboard.adminLabel')}</div>
+
+      <UserProfileMenu />
     </header>
   );
 }

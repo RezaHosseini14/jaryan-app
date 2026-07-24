@@ -316,7 +316,7 @@ model Asset {
   responsibleUserId String?
   photoId           String?
   purchaseDate      DateTime?
-  purchasePrice     Decimal?    @db.Decimal(12, 2)
+  purchasePrice     Decimal?    @db.Decimal(18, 2)
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
   deletedAt         DateTime?

@@ -2,14 +2,12 @@
 
 import { useMemo, useState } from 'react';
 
-import Link from 'next/link';
-
 import type { IEventListQuery } from '@jaryan/shared';
 
+import { Icon } from '@/components/ui/icon';
+import { PublicEventCard } from '@/features/events/components/public-event-card';
 import { usePublicEvents } from '@/features/events/hooks/use-public-events';
-import { resolveMediaContentUrl } from '@/lib/media-url';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Input } from '@/components/ui/input';
@@ -64,111 +62,116 @@ export function PublicEventsPage() {
   const totalPages = data?.totalPages ?? 1;
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">{t('events.title')}</h1>
-        <p className="mt-2 text-muted-foreground">{t('events.subtitle')}</p>
-      </div>
+    <div className="public-events-shell">
+      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <span className="events-hero-glow" aria-hidden="true" />
 
-      <form
-        className="flex flex-col gap-3 sm:flex-row"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setPage(1);
-          setSubmittedSearch(search);
-        }}
-      >
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('events.searchPlaceholder')}
-          aria-label={t('events.searchPlaceholder')}
-        />
-        <Button type="submit">{t('events.search')}</Button>
-      </form>
+        <header className="relative mb-10 max-w-3xl space-y-4">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+            <Icon name="events" className="text-sm" />
+            {t('nav.events')}
+          </span>
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{t('events.title')}</h1>
+          <p className="text-lg leading-relaxed text-muted-foreground">{t('events.subtitle')}</p>
+        </header>
 
-      {isPending ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <Shimmer className="h-40 rounded-xl" />
-          <Shimmer className="h-40 rounded-xl" />
-          <Shimmer className="h-40 rounded-xl" />
-        </div>
-      ) : isError ? (
-        <ErrorState
-          title={t('common.errorTitle')}
-          message={getApiErrorMessage(error)}
-          onRetry={() => {
-            void refetch();
+        <form
+          className="glass-panel relative mb-10 flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-center"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setPage(1);
+            setSubmittedSearch(search);
           }}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState title={t('events.emptyTitle')} description={t('events.emptyDescription')} />
-      ) : (
-        <>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {items.map((eventItem) => (
-              <Card key={eventItem.id} className="flex h-full flex-col overflow-hidden">
-                {eventItem.coverImage ? (
-                  <img
-                    src={resolveMediaContentUrl(eventItem.coverImage.id)}
-                    alt={eventItem.coverImage.originalName}
-                    className="aspect-[16/9] w-full object-cover"
-                  />
-                ) : null}
-                <CardHeader>
-                  <CardTitle>{eventItem.title}</CardTitle>
-                  <CardDescription>
-                    {formatDateRange(eventItem.startDate, eventItem.endDate, locale)}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="mt-auto space-y-4">
-                  <p className="line-clamp-3 text-sm text-muted-foreground">
-                    {eventItem.summary ?? t('events.noSummary')}
-                  </p>
-                  {eventItem.location ? (
-                    <p className="text-sm text-muted-foreground">
-                      {t('events.location')}: {eventItem.location}
-                    </p>
-                  ) : null}
-                  <Link
-                    href={withLocale(locale, `/events/${eventItem.slug}`)}
-                    className="inline-flex text-sm font-medium text-primary hover:underline"
-                  >
-                    {t('events.viewDetails')}
-                  </Link>
-                </CardContent>
-              </Card>
-            ))}
+        >
+          <div className="relative flex-1">
+            <SearchIcon className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t('events.searchPlaceholder')}
+              aria-label={t('events.searchPlaceholder')}
+              className="border-transparent bg-background/70 ps-10 shadow-none focus-visible:ring-primary/30"
+            />
           </div>
+          <Button type="submit" className="sm:min-w-28">
+            {t('events.search')}
+          </Button>
+        </form>
 
-          <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-            <p>{isFetching ? t('common.loading') : null}</p>
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={page <= 1 || isFetching}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-              >
-                {t('events.previousPage')}
-              </Button>
-              <span>
-                {page} / {totalPages}
-              </span>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages || isFetching}
-                onClick={() => setPage((current) => current + 1)}
-              >
-                {t('events.nextPage')}
-              </Button>
-            </div>
+        {isPending ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <Shimmer className="h-[22rem] rounded-[1.25rem]" stagger={1} />
+            <Shimmer className="h-[22rem] rounded-[1.25rem]" stagger={2} />
+            <Shimmer className="h-[22rem] rounded-[1.25rem]" stagger={3} />
           </div>
-        </>
-      )}
+        ) : isError ? (
+          <ErrorState
+            title={t('common.errorTitle')}
+            message={getApiErrorMessage(error)}
+            onRetry={() => {
+              void refetch();
+            }}
+          />
+        ) : items.length === 0 ? (
+          <EmptyState title={t('events.emptyTitle')} description={t('events.emptyDescription')} />
+        ) : (
+          <>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {items.map((eventItem) => (
+                <PublicEventCard
+                  key={eventItem.id}
+                  event={eventItem}
+                  href={withLocale(locale, `/events/${eventItem.slug}`)}
+                  dateLabel={formatDateRange(eventItem.startDate, eventItem.endDate, locale)}
+                  locationLabel={t('events.location')}
+                  summaryFallback={t('events.noSummary')}
+                  viewDetailsLabel={t('events.viewDetails')}
+                />
+              ))}
+            </div>
+
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">{isFetching ? t('common.loading') : null}</p>
+              <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 p-1.5 backdrop-blur-sm">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={page <= 1 || isFetching}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                >
+                  {t('events.previousPage')}
+                </Button>
+                <span className="min-w-16 text-center text-sm font-medium text-muted-foreground">
+                  {page} / {totalPages}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={page >= totalPages || isFetching}
+                  onClick={() => setPage((current) => current + 1)}
+                >
+                  {t('events.nextPage')}
+                </Button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </div>
+  );
+}
+
+function SearchIcon({ className }: { readonly className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <path
+        fill="currentColor"
+        d="M10.5 3a7.5 7.5 0 1 0 4.746 13.342l4.256 4.256a1 1 0 0 0 1.414-1.414l-4.256-4.256A7.5 7.5 0 0 0 10.5 3m0 2a5.5 5.5 0 1 1 0 11a5.5 5.5 0 0 1 0-11"
+      />
+    </svg>
   );
 }

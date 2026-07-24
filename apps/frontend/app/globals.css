@@ -131,6 +131,145 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
 
+  /* ── Public events ─────────────────────────────────────────────────────── */
+
+  .public-events-shell {
+    position: relative;
+    isolation: isolate;
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 38%),
+      radial-gradient(circle at 100% 8%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 34%),
+      radial-gradient(circle at 50% 100%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 42%),
+      var(--color-background);
+  }
+
+  .public-events-shell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in srgb, var(--color-foreground) 7%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: 0.35;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+  }
+
+  .events-hero-glow {
+    position: absolute;
+    inset-inline: 10%;
+    top: -4rem;
+    height: 14rem;
+    border-radius: 9999px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-primary) 28%, transparent),
+      color-mix(in srgb, var(--color-accent) 24%, transparent)
+    );
+    filter: blur(64px);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .event-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--color-border) 72%, transparent);
+    background: color-mix(in srgb, var(--color-card) 88%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-brand-paper) 55%, transparent) inset,
+      0 12px 32px color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease;
+  }
+
+  .event-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-primary) 35%, transparent),
+      transparent 45%,
+      color-mix(in srgb, var(--color-accent) 30%, transparent)
+    );
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+
+  .event-card:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-brand-paper) 55%, transparent) inset,
+      0 24px 48px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
+
+  .event-card:hover::before {
+    opacity: 1;
+  }
+
+  .event-card__media img {
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .event-card:hover .event-card__media img {
+    transform: scale(1.06);
+  }
+
+  .event-meta-tile {
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+    background: color-mix(in srgb, var(--color-card) 78%, transparent);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    box-shadow:
+      0 8px 24px color-mix(in srgb, var(--color-foreground) 5%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-brand-paper) 40%, transparent);
+  }
+
+  .event-section-panel {
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+    background: color-mix(in srgb, var(--color-card) 72%, transparent);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    box-shadow:
+      0 12px 36px color-mix(in srgb, var(--color-foreground) 6%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--color-brand-paper) 42%, transparent);
+  }
+
+  .event-detail-shell {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 36%),
+      radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 32%),
+      var(--color-background);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .event-card,
+    .event-card__media img {
+      transition: none;
+    }
+
+    .event-card:hover {
+      transform: none;
+    }
+  }
+
   .shimmer {
     position: relative;
     overflow: hidden;
@@ -248,4 +387,338 @@
     background-position: 50% 0;
     opacity: 0.9;
   }
+}
+
+/* ── react-multi-date-picker — Jaryan theme ─────────────────────────────── */
+
+.rmdp-wrapper {
+  width: 100%;
+}
+
+.rmdp-container {
+  width: 100%;
+}
+
+.jaryan-date-picker.rmdp-wrapper,
+.rmdp-container .jaryan-date-picker.ep-arrow::after {
+  background: color-mix(in srgb, var(--color-card) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 16px 40px color-mix(in srgb, var(--color-foreground) 8%, transparent),
+    0 4px 12px color-mix(in srgb, var(--color-foreground) 4%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-brand-paper) 45%, transparent);
+  color: var(--color-card-foreground);
+  font-family: var(--font-yekan-bakh), Tahoma, Arial, sans-serif;
+}
+
+.dark .jaryan-date-picker.rmdp-wrapper,
+.dark .rmdp-container .jaryan-date-picker.ep-arrow::after {
+  background: color-mix(in srgb, var(--color-card) 86%, transparent);
+  border-color: color-mix(in srgb, var(--color-border) 75%, transparent);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.42),
+    0 6px 18px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.rmdp-container .jaryan-date-picker.ep-arrow[direction='bottom'] {
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+}
+
+.rmdp-container .jaryan-date-picker.ep-arrow[direction='top'] {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+}
+
+.rmdp-container .jaryan-date-picker.ep-arrow[direction='left'] {
+  border-right: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+}
+
+.rmdp-container .jaryan-date-picker.ep-arrow[direction='right'] {
+  border-left: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+}
+
+.jaryan-date-picker .rmdp-calendar {
+  padding: 0.75rem;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.jaryan-date-picker .rmdp-header {
+  margin-top: 0;
+  padding: 0 0.25rem 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+
+.jaryan-date-picker .rmdp-header-values {
+  color: var(--color-foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.jaryan-date-picker .rmdp-header-values span {
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-header-values span:hover {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+}
+
+.jaryan-date-picker .rmdp-week-day {
+  color: var(--color-muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.jaryan-date-picker .rmdp-day,
+.jaryan-date-picker .rmdp-week-day {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.jaryan-date-picker .rmdp-day span {
+  border-radius: var(--radius-md);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-day:not(.rmdp-disabled):not(.rmdp-day-hidden) span:hover {
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-foreground);
+  box-shadow: none;
+}
+
+.jaryan-date-picker .rmdp-day.rmdp-today span {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  color: var(--color-foreground);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.jaryan-date-picker .rmdp-day.rmdp-selected span:not(.highlight) {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.jaryan-date-picker .rmdp-day.rmdp-selected.rmdp-today span:not(.highlight) {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--color-primary) 35%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 50%, transparent);
+}
+
+.jaryan-date-picker .rmdp-day.rmdp-deactive,
+.jaryan-date-picker .rmdp-day.rmdp-disabled {
+  color: var(--color-muted-foreground);
+  opacity: 0.45;
+}
+
+.jaryan-date-picker .rmdp-day.rmdp-range {
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  color: var(--color-foreground);
+  box-shadow: none;
+}
+
+.jaryan-date-picker .rmdp-arrow-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease;
+  box-shadow: none;
+}
+
+.jaryan-date-picker .rmdp-arrow-container:hover {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  box-shadow: none;
+}
+
+.jaryan-date-picker .rmdp-arrow {
+  border: solid var(--color-foreground);
+  border-width: 0 2px 2px 0;
+  margin-top: 0;
+  opacity: 0.75;
+  transition: opacity 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-arrow-container:hover .rmdp-arrow {
+  opacity: 1;
+  border-color: var(--color-primary);
+}
+
+.jaryan-date-picker .rmdp-month-picker,
+.jaryan-date-picker .rmdp-year-picker {
+  background: transparent;
+}
+
+.jaryan-date-picker .rmdp-month-picker .rmdp-ym,
+.jaryan-date-picker .rmdp-year-picker .rmdp-ym {
+  border-radius: var(--radius-md);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-month-picker .rmdp-ym:hover,
+.jaryan-date-picker .rmdp-year-picker .rmdp-ym:hover {
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-foreground);
+}
+
+.jaryan-date-picker .rmdp-month-picker .rmdp-ym.rmdp-selected span:not(.highlight),
+.jaryan-date-picker .rmdp-year-picker .rmdp-ym.rmdp-selected span:not(.highlight) {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.jaryan-date-picker .rmdp-time-picker {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+
+.jaryan-date-picker .rmdp-time-picker div input {
+  width: 2.5rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-time-picker div input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+.jaryan-date-picker .rmdp-time-picker .rmdp-am,
+.jaryan-date-picker .rmdp-time-picker .rmdp-pm {
+  color: var(--color-muted-foreground);
+  font-size: 0.8125rem;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-time-picker .rmdp-am:hover,
+.jaryan-date-picker .rmdp-time-picker .rmdp-pm:hover {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-foreground);
+}
+
+.jaryan-date-picker .rmdp-time-picker .rmdp-am.rmdp-am-active,
+.jaryan-date-picker .rmdp-time-picker .rmdp-pm.rmdp-pm-active {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.jaryan-date-picker .rmdp-panel-body li {
+  border-radius: var(--radius-sm);
+  color: var(--color-foreground);
+  transition: background-color 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-panel-body li:hover {
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.jaryan-date-picker .rmdp-panel-body li.rmdp-selected {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.jaryan-date-picker .rmdp-panel-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.jaryan-date-picker .rmdp-action-button {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.jaryan-date-picker .rmdp-action-button:hover {
+  color: var(--color-primary-hover);
+}
+
+.jaryan-date-picker .rmdp-button:not(.rmdp-action-button) {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease;
+}
+
+.jaryan-date-picker .rmdp-button:not(.rmdp-action-button):hover {
+  background: var(--color-primary-hover);
+}
+
+/* ── @videojs/react v10 — Jaryan theme ─────────────────────────────────── */
+
+.jaryan-video-skin.media-default-skin {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--font-yekan-bakh), Tahoma, Arial, sans-serif;
+  color: #ffffff;
+}
+
+.jaryan-video-skin.media-default-skin--video {
+  background: var(--color-brand-ink);
+  --media-surface-background-color: color-mix(in srgb, var(--color-card) 22%, transparent);
+  --media-surface-inner-border-color: color-mix(in srgb, var(--color-border) 35%, transparent);
+  --media-surface-outer-border-color: color-mix(in srgb, var(--color-border) 45%, transparent);
+  --media-surface-shadow-color: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  --media-border-color: color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+
+.dark .jaryan-video-skin.media-default-skin--video {
+  --media-surface-background-color: color-mix(in srgb, var(--color-card) 32%, transparent);
+}
+
+.jaryan-video-skin .media-button--primary {
+  color: var(--color-primary-foreground);
+  background: var(--color-primary);
+  box-shadow:
+    0 8px 24px color-mix(in srgb, var(--color-primary) 35%, transparent),
+    0 0 0 2px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.jaryan-video-skin .media-button--primary:hover,
+.jaryan-video-skin .media-button--primary:focus-visible {
+  background: var(--color-primary-hover);
+}
+
+.jaryan-video-skin .media-slider__fill,
+.jaryan-video-skin .media-volume-indicator__fill {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+.jaryan-video-skin .media-slider__track {
+  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+.jaryan-video-skin .media-slider__buffer {
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.jaryan-video-skin .media-slider__thumb {
+  background: var(--color-accent);
 }

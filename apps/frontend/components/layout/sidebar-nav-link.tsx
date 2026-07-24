@@ -12,12 +12,7 @@ interface ISidebarNavLinkProps {
   readonly isActive: boolean;
 }
 
-export function SidebarNavLink({
-  href,
-  label,
-  iconName,
-  isActive,
-}: ISidebarNavLinkProps) {
+export function SidebarNavLink({ href, label, iconName, isActive }: ISidebarNavLinkProps) {
   return (
     <Link
       href={href}

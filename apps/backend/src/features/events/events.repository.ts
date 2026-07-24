@@ -115,6 +115,11 @@ const EVENT_LIST_INCLUDE = {
 const EVENT_DETAIL_INCLUDE = {
   ...EVENT_LIST_INCLUDE,
   media: {
+    where: {
+      media: {
+        deletedAt: null,
+      },
+    },
     orderBy: {
       sortOrder: 'asc' as const,
     },
@@ -305,6 +310,25 @@ export class EventsRepository {
       where: {
         id: { in: [...ids] },
         deletedAt: null,
+      },
+    });
+  }
+
+  async findActiveMediaRecords(
+    ids: ReadonlyArray<string>,
+  ): Promise<ReadonlyArray<{ readonly id: string; readonly type: string }>> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    return this.prisma.media.findMany({
+      where: {
+        id: { in: [...ids] },
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        type: true,
       },
     });
   }

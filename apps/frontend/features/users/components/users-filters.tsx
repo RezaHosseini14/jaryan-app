@@ -5,6 +5,8 @@ import type { IRole } from '@jaryan/shared';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Icon } from '@/components/ui/icon';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
 
 export interface IUsersFilterValues {
@@ -46,33 +48,42 @@ export function UsersFilters({
 
       <div className="space-y-1.5">
         <Label htmlFor="users-role">{t('dashboardUsers.role')}</Label>
-        <select
+        <Select
           id="users-role"
-          value={values.roleId}
-          onChange={(event) => updateField('roleId', event.target.value)}
-          className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <option value="">{t('dashboardUsers.allRoles')}</option>
-          {roles.map((role) => (
-            <option key={role.id} value={role.id}>
-              {t(`roles.${role.name}`)}
-            </option>
-          ))}
-        </select>
+          value={values.roleId || undefined}
+          placeholder={t('dashboardUsers.allRoles')}
+          isClearable
+          isSearchable
+          options={roles.map((role) => ({
+            value: role.id,
+            label: t(`roles.${role.name}`),
+            icon: <Icon name="users" className="text-base" />,
+          }))}
+          onValueChange={(roleId) => updateField('roleId', roleId ?? '')}
+        />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="users-status">{t('dashboardUsers.status')}</Label>
-        <select
+        <Select<'true' | 'false'>
           id="users-status"
-          value={values.isActive}
-          onChange={(event) => updateField('isActive', event.target.value)}
-          className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <option value="">{t('dashboardUsers.allStatuses')}</option>
-          <option value="true">{t('dashboardUsers.statusActive')}</option>
-          <option value="false">{t('dashboardUsers.statusInactive')}</option>
-        </select>
+          value={values.isActive || undefined}
+          placeholder={t('dashboardUsers.allStatuses')}
+          isClearable
+          options={[
+            {
+              value: 'true',
+              label: t('dashboardUsers.statusActive'),
+              icon: <Icon name="eye" className="text-base" />,
+            },
+            {
+              value: 'false',
+              label: t('dashboardUsers.statusInactive'),
+              icon: <Icon name="eye-closed" className="text-base" />,
+            },
+          ]}
+          onValueChange={(isActive) => updateField('isActive', isActive ?? '')}
+        />
       </div>
 
       <div className="flex items-end sm:col-span-2 lg:col-span-4">

@@ -53,3 +53,22 @@ export function generateSlug(title: string): string {
     .replace(/[\s_-]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+export {
+  decryptJson,
+  decryptPayload,
+  encryptJson,
+  encryptPayload,
+  isEncryptedEnvelope,
+  isEncryptionEnabledFlag,
+  ENCRYPTION_HEADER,
+} from './encryption';
+
+export {
+  getMaxUploadSizeBytesForMediaType,
+  getMaxUploadSizeBytesForMimeType,
+  isAllowedEventMediaMimeType,
+  normalizeMediaFilename,
+  resolveMediaTypeFromMime,
+  resolveMimeTypeFromUpload,
+} from './media';

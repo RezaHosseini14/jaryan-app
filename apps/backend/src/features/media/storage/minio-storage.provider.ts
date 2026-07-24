@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import * as Minio from 'minio';
 
 import type {
+  IStorageGetRange,
   IStorageGetResult,
   IStorageProvider,
   IStoragePutInput,
@@ -55,7 +56,23 @@ export class MinioStorageProvider implements IStorageProvider, OnModuleInit {
     });
   }
 
-  async getObject(key: string): Promise<IStorageGetResult> {
+  async getObject(key: string, range?: IStorageGetRange): Promise<IStorageGetResult> {
+    if (range) {
+      const length = range.end - range.start + 1;
+      const stream = await this.client.getPartialObject(this.bucket, key, range.start, length);
+      const stat = await this.client.statObject(this.bucket, key);
+      const mimeType =
+        typeof stat.metaData?.['content-type'] === 'string'
+          ? stat.metaData['content-type']
+          : 'application/octet-stream';
+
+      return {
+        stream,
+        size: length,
+        mimeType,
+      };
+    }
+
     const stream = await this.client.getObject(this.bucket, key);
     const stat = await this.client.statObject(this.bucket, key);
     const mimeType =
@@ -68,5 +85,22 @@ export class MinioStorageProvider implements IStorageProvider, OnModuleInit {
       size: stat.size,
       mimeType,
     };
+  }
+
+  async deleteObject(key: string): Promise<void> {
+    try {
+      await this.client.removeObject(this.bucket, key);
+    } catch (error: unknown) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error as { code: string }).code === 'NotFound'
+      ) {
+        return;
+      }
+
+      throw error;
+    }
   }
 }

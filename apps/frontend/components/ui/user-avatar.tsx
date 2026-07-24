@@ -16,7 +16,7 @@ export function UserAvatar({ firstName, lastName, className }: IUserAvatarProps)
   return (
     <div
       className={cn(
-        'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-2 ring-accent ring-offset-2 ring-offset-card',
+        'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-2 ring-primary/20',
         className,
       )}
       aria-hidden="true"

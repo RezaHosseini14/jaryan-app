@@ -2,9 +2,21 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 
+import { Icon } from '@/components/ui/icon';
+import { Select } from '@/components/ui/select';
 import { LOCALES, LOCALE_LABELS, type TLocale } from '@/lib/i18n/config';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
 import { replaceLocaleInPathname } from '@/lib/i18n/paths';
+
+const LOCALE_OPTIONS = LOCALES.map((item) => ({
+  value: item,
+  label: LOCALE_LABELS[item],
+  icon: (
+    <span className="inline-flex w-5 justify-center text-[10px] font-semibold uppercase text-muted-foreground">
+      {item}
+    </span>
+  ),
+}));
 
 export function LanguageSwitcher() {
   const { t, locale } = useTranslations();
@@ -12,23 +24,21 @@ export function LanguageSwitcher() {
   const router = useRouter();
 
   return (
-    <label className="flex items-center gap-2 text-sm text-muted-foreground">
-      <span className="sr-only">{t('common.language')}</span>
-      <select
-        value={locale}
-        onChange={(event) => {
-          const nextLocale = event.target.value as TLocale;
-          router.push(replaceLocaleInPathname(pathname, nextLocale));
-        }}
-        className="rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/40"
-        aria-label={t('common.language')}
-      >
-        {LOCALES.map((item) => (
-          <option key={item} value={item}>
-            {LOCALE_LABELS[item]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select<TLocale>
+      value={locale}
+      options={LOCALE_OPTIONS}
+      size="sm"
+      position="bottom-end"
+      matchTriggerWidth={false}
+      aria-label={t('common.language')}
+      leadingIcon={<Icon name="global-bold-duotone" className="text-base align-middle" />}
+      onValueChange={(nextLocale) => {
+        if (!nextLocale) {
+          return;
+        }
+
+        router.push(replaceLocaleInPathname(pathname, nextLocale));
+      }}
+    />
   );
 }

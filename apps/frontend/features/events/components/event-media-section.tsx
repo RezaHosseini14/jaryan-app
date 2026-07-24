@@ -2,7 +2,13 @@ import type { ReactNode } from 'react';
 
 import type { IEvent, IEventMediaSummary } from '@jaryan/shared';
 
+import { AudioWavePlayer } from '@/components/ui/audio-wave-player';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { ImageLightboxGallery } from '@/components/ui/image-lightbox-gallery';
+import { VideoPlayer } from '@/components/ui/video-player';
 import { groupEventMedia } from '@/features/events/utils/event-media';
+import { toGallerySlidesFromMedia } from '@/lib/gallery';
+import { formatMediaDisplayName } from '@/lib/media-display';
 import { resolveMediaContentUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +16,28 @@ interface IEventMediaSectionProps {
   readonly event: IEvent;
   readonly t: (key: string) => string;
   readonly className?: string;
+  readonly excludeCover?: boolean;
+  readonly galleryLayout?: 'grid' | 'row';
+  readonly onGalleryImageClick?: (index: number) => void;
+  readonly renderGalleryLightbox?: boolean;
+}
+
+function MediaSectionHeading({
+  icon,
+  children,
+}: {
+  readonly icon: IconName;
+  readonly children: ReactNode;
+}) {
+  return (
+    <h2 className="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-wide text-foreground">
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <Icon name={icon} className="text-lg" />
+      </span>
+      <span>{children}</span>
+      <span className="ms-auto hidden h-px flex-1 bg-gradient-to-r from-border to-transparent sm:block" />
+    </h2>
+  );
 }
 
 function MediaFileList({
@@ -23,97 +51,87 @@ function MediaFileList({
     return null;
   }
 
-  return <div className="space-y-3">{items.map((item) => renderItem(item))}</div>;
+  return <div className="space-y-4">{items.map((item) => renderItem(item))}</div>;
 }
 
-export function EventMediaSection({ event, t, className }: IEventMediaSectionProps) {
+export function EventMediaSection({
+  event,
+  t,
+  className,
+  excludeCover = false,
+  galleryLayout = 'grid',
+  onGalleryImageClick,
+  renderGalleryLightbox = true,
+}: IEventMediaSectionProps) {
   const groupedMedia = groupEventMedia(event);
+  const galleryImages = excludeCover
+    ? groupedMedia.images
+    : [...(groupedMedia.coverImage ? [groupedMedia.coverImage] : []), ...groupedMedia.images];
+  const gallerySlides = toGallerySlidesFromMedia(galleryImages);
 
-  if (!groupedMedia.hasMedia) {
+  const hasGallery = gallerySlides.length > 0;
+  const hasVideos = groupedMedia.videos.length > 0;
+  const hasAudio = groupedMedia.audio.length > 0;
+
+  if (!hasGallery && !hasVideos && !hasAudio) {
     return null;
   }
 
   return (
     <section className={cn('space-y-6', className)}>
-      {groupedMedia.coverImage ? (
-        <figure className="overflow-hidden rounded-2xl border border-border/60 bg-background/40">
-          <img
-            src={resolveMediaContentUrl(groupedMedia.coverImage.id)}
-            alt={groupedMedia.coverImage.originalName}
-            className="aspect-[16/9] w-full object-cover"
+      {hasGallery ? (
+        <div className="event-section-panel space-y-5 p-5 sm:p-6">
+          <MediaSectionHeading icon="gallery-bold-duotone">{t('events.galleryImages')}</MediaSectionHeading>
+          <ImageLightboxGallery
+            images={gallerySlides}
+            layout={galleryLayout}
+            showCaptions={galleryLayout !== 'row'}
+            onImageClick={onGalleryImageClick}
+            renderLightbox={renderGalleryLightbox && !onGalleryImageClick}
           />
-          <figcaption className="px-4 py-2 text-xs text-muted-foreground">
-            {t('events.coverImage')}
-          </figcaption>
-        </figure>
-      ) : null}
-
-      {groupedMedia.images.length > 0 ? (
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            {t('events.mediaImages')}
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {groupedMedia.images.map((mediaItem) => (
-              <figure
-                key={mediaItem.id}
-                className="overflow-hidden rounded-xl border border-border/60 bg-background/40"
-              >
-                <img
-                  src={resolveMediaContentUrl(mediaItem.id)}
-                  alt={mediaItem.originalName}
-                  className="aspect-[4/3] w-full object-cover"
-                />
-                <figcaption className="truncate px-3 py-2 text-xs text-muted-foreground">
-                  {mediaItem.originalName}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
         </div>
       ) : null}
 
-      {groupedMedia.videos.length > 0 ? (
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            {t('events.mediaVideos')}
-          </h2>
+      {hasVideos ? (
+        <div className="event-section-panel space-y-5 p-5 sm:p-6">
+          <MediaSectionHeading icon="videos-bold-duotone">{t('events.mediaVideos')}</MediaSectionHeading>
           <MediaFileList
             items={groupedMedia.videos}
-            renderItem={(mediaItem) => (
-              <video
-                key={mediaItem.id}
-                controls
-                preload="metadata"
-                className="w-full rounded-xl border border-border/60 bg-black"
-                src={resolveMediaContentUrl(mediaItem.id)}
-              >
-                {mediaItem.originalName}
-              </video>
-            )}
+            renderItem={(mediaItem) => {
+              const displayName = formatMediaDisplayName(mediaItem.originalName);
+
+              return (
+                <div
+                  key={mediaItem.id}
+                  className="overflow-hidden rounded-2xl border border-border/60 bg-background/50 shadow-sm"
+                >
+                  <VideoPlayer
+                    src={resolveMediaContentUrl(mediaItem.id)}
+                    mimeType={mediaItem.mimeType}
+                    title={displayName}
+                    variant="plain"
+                  />
+                </div>
+              );
+            }}
           />
         </div>
       ) : null}
 
-      {groupedMedia.audio.length > 0 ? (
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            {t('events.mediaAudio')}
-          </h2>
-          <MediaFileList
-            items={groupedMedia.audio}
-            renderItem={(mediaItem) => (
-              <div
-                key={mediaItem.id}
-                className="rounded-xl border border-border/60 bg-background/40 p-3"
-              >
-                <p className="mb-2 truncate text-sm font-medium">{mediaItem.originalName}</p>
-                <audio controls preload="metadata" className="w-full" src={resolveMediaContentUrl(mediaItem.id)}>
-                  {mediaItem.originalName}
-                </audio>
+      {hasAudio ? (
+        <div className="event-section-panel space-y-5 p-5 sm:p-6">
+          <MediaSectionHeading icon="audios-bold-duotone">{t('events.mediaAudio')}</MediaSectionHeading>
+          <div className="divide-y divide-border/70 rounded-2xl border border-border/60 bg-background/40">
+            {groupedMedia.audio.map((mediaItem) => (
+              <div key={mediaItem.id} className="px-4 py-5 first:pt-4 last:pb-4">
+                <AudioWavePlayer
+                  src={resolveMediaContentUrl(mediaItem.id)}
+                  title={formatMediaDisplayName(mediaItem.originalName)}
+                  variant="plain"
+                />
               </div>
-            )}
-          />
+            ))}
+          </div>
         </div>
       ) : null}
     </section>

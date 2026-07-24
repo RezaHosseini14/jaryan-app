@@ -4,16 +4,24 @@ import {
   ArgumentsHost,
   HttpException,
   HttpStatus,
+  Injectable,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 
-import type { IApiErrorResponse } from '@jaryan/shared';
+import { ENCRYPTION_HEADER, type IApiErrorResponse } from '@jaryan/shared';
+
+import { EncryptionService } from '@/shared/encryption/encryption.service';
+import { shouldSkipEncryptionResponse } from '@/shared/encryption/encryption.utils';
 
 @Catch()
+@Injectable()
 export class GlobalExceptionFilter implements ExceptionFilter {
+  constructor(private readonly encryptionService: EncryptionService) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<Request>();
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
@@ -25,7 +33,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         data: this.extractData(exceptionResponse),
       };
 
-      response.status(status).json(errorBody);
+      this.sendResponse(response, request, status, errorBody);
       return;
     }
 
@@ -37,7 +45,25 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       data: null,
     };
 
-    response.status(HttpStatus.INTERNAL_SERVER_ERROR).json(errorBody);
+    this.sendResponse(response, request, HttpStatus.INTERNAL_SERVER_ERROR, errorBody);
+  }
+
+  private sendResponse(
+    response: Response,
+    request: Request,
+    status: number,
+    body: IApiErrorResponse,
+  ): void {
+    if (
+      this.encryptionService.isEncryptionEnabled() &&
+      !shouldSkipEncryptionResponse(request)
+    ) {
+      response.setHeader(ENCRYPTION_HEADER, '1');
+      response.status(status).json(this.encryptionService.encryptJson(body));
+      return;
+    }
+
+    response.status(status).json(body);
   }
 
   private extractMessage(response: string | object, fallback: string): string {

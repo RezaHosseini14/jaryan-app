@@ -1,19 +1,24 @@
 import type { TLocale } from './config';
 
+interface IDictionarySection {
+  readonly [key: string]: string | IDictionarySection;
+}
+
 export interface IDictionary {
-  readonly common: Record<string, string>;
-  readonly nav: Record<string, string>;
-  readonly home: Record<string, string>;
-  readonly events: Record<string, string>;
-  readonly articles: Record<string, string>;
-  readonly about: Record<string, string>;
-  readonly auth: Record<string, string>;
-  readonly roles: Record<string, string>;
-  readonly dashboard: Record<string, string>;
-  readonly dashboardEvents: Record<string, string>;
-  readonly dashboardUsers: Record<string, string>;
-  readonly auditLogs: Record<string, string>;
-  readonly footer: Record<string, string>;
+  readonly common: IDictionarySection;
+  readonly nav: IDictionarySection;
+  readonly home: IDictionarySection;
+  readonly events: IDictionarySection;
+  readonly articles: IDictionarySection;
+  readonly about: IDictionarySection;
+  readonly auth: IDictionarySection;
+  readonly roles: IDictionarySection;
+  readonly dashboard: IDictionarySection;
+  readonly dashboardEvents: IDictionarySection;
+  readonly dashboardUsers: IDictionarySection;
+  readonly dashboardInventory?: IDictionarySection;
+  readonly auditLogs: IDictionarySection;
+  readonly footer: IDictionarySection;
 }
 
 const dictionaries: Record<TLocale, () => Promise<IDictionary>> = {
@@ -26,14 +31,31 @@ export async function getDictionary(locale: TLocale): Promise<IDictionary> {
   return dictionaries[locale]();
 }
 
+function resolveDictionaryValue(section: IDictionarySection, path: string): string | undefined {
+  const segments = path.split('.');
+  let current: string | IDictionarySection | undefined = section;
+
+  for (const segment of segments) {
+    if (typeof current !== 'object' || current === null) {
+      return undefined;
+    }
+
+    current = current[segment];
+  }
+
+  return typeof current === 'string' ? current : undefined;
+}
+
 export function translate(
   dictionary: IDictionary,
   key: string,
   fallback?: string,
 ): string {
-  const [namespace, messageKey] = key.split('.');
+  const segments = key.split('.');
+  const namespace = segments[0];
+  const messagePath = segments.slice(1).join('.');
 
-  if (!namespace || !messageKey) {
+  if (!namespace || !messagePath) {
     return fallback ?? key;
   }
 
@@ -43,5 +65,5 @@ export function translate(
     return fallback ?? key;
   }
 
-  return section[messageKey] ?? fallback ?? key;
+  return resolveDictionaryValue(section, messagePath) ?? fallback ?? key;
 }

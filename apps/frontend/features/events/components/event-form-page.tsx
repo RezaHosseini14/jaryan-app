@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import type { ICreateEventInput, IUpdateEventInput } from '@jaryan/shared';
 
 import { EventForm } from '@/features/events/components/event-form';
+import { EventFormShimmer } from '@/features/events/components/event-form-shimmer';
 import { useEvent } from '@/features/events/hooks/use-event';
 import {
   useCreateEvent,
   useUpdateEvent,
 } from '@/features/events/hooks/use-event-mutations';
 import { ErrorState } from '@/components/ui/error-state';
-import { Shimmer } from '@/components/ui/shimmer';
 import { getApiErrorMessage } from '@/services/api-client';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
 import { withLocale } from '@/lib/i18n/paths';
@@ -43,12 +43,7 @@ export function EventFormPage({ mode, eventId }: IEventFormPageProps) {
   }
 
   if (mode === 'edit' && eventQuery.isPending) {
-    return (
-      <div className="space-y-4">
-        <Shimmer className="h-8 w-64 rounded-lg" />
-        <Shimmer className="h-64 w-full rounded-2xl" />
-      </div>
-    );
+    return <EventFormShimmer />;
   }
 
   if (mode === 'edit' && eventQuery.isError) {

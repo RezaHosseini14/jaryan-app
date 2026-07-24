@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import {
@@ -17,6 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
+import { Icon } from '@/components/ui/icon';
 import { getApiErrorMessage } from '@/services/api-client';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
 
@@ -68,6 +70,7 @@ export function UserForm({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -153,7 +156,7 @@ export function UserForm({
       onSubmit={handleSubmit((values) => onSubmit(toPayload(values)))}
       noValidate
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-1.5">
           <Label htmlFor="user-first-name">{t('dashboardUsers.firstName')}</Label>
           <Input
@@ -182,7 +185,7 @@ export function UserForm({
           ) : null}
         </div>
 
-        <div className="space-y-1.5 md:col-span-2">
+        <div className="space-y-1.5">
           <Label htmlFor="user-email">{t('dashboardUsers.email')}</Label>
           <Input
             id="user-email"
@@ -198,7 +201,7 @@ export function UserForm({
           ) : null}
         </div>
 
-        <div className="space-y-1.5 md:col-span-2">
+        <div className="space-y-1.5">
           <Label htmlFor="user-password">{t('dashboardUsers.password')}</Label>
           <Input
             id="user-password"
@@ -224,18 +227,28 @@ export function UserForm({
         {canManageRoles ? (
           <div className="space-y-1.5">
             <Label htmlFor="user-role">{t('dashboardUsers.role')}</Label>
-            <select
-              id="user-role"
-              {...register('roleId')}
-              aria-invalid={Boolean(errors.roleId)}
-              className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {t(`roles.${role.name}`)}
-                </option>
-              ))}
-            </select>
+            <Controller
+              name="roleId"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  id="user-role"
+                  value={field.value}
+                  isSearchable
+                  triggerClassName={errors.roleId ? 'border-destructive' : undefined}
+                  options={roles.map((role) => ({
+                    value: role.id,
+                    label: t(`roles.${role.name}`),
+                    icon: <Icon name="users" className="text-base" />,
+                  }))}
+                  onValueChange={(roleId) => {
+                    if (roleId) {
+                      field.onChange(roleId);
+                    }
+                  }}
+                />
+              )}
+            />
             {errors.roleId ? (
               <p className="text-sm text-destructive" role="alert">
                 {t('dashboardUsers.roleRequired')}
@@ -246,14 +259,33 @@ export function UserForm({
 
         <div className="space-y-1.5">
           <Label htmlFor="user-status">{t('dashboardUsers.status')}</Label>
-          <select
-            id="user-status"
-            {...register('isActive')}
-            className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            <option value="true">{t('dashboardUsers.statusActive')}</option>
-            <option value="false">{t('dashboardUsers.statusInactive')}</option>
-          </select>
+          <Controller
+            name="isActive"
+            control={control}
+            render={({ field }) => (
+              <Select<'true' | 'false'>
+                id="user-status"
+                value={field.value}
+                options={[
+                  {
+                    value: 'true',
+                    label: t('dashboardUsers.statusActive'),
+                    icon: <Icon name="eye" className="text-base" />,
+                  },
+                  {
+                    value: 'false',
+                    label: t('dashboardUsers.statusInactive'),
+                    icon: <Icon name="eye-closed" className="text-base" />,
+                  },
+                ]}
+                onValueChange={(isActive) => {
+                  if (isActive) {
+                    field.onChange(isActive);
+                  }
+                }}
+              />
+            )}
+          />
         </div>
       </div>
 

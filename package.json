@@ -11,7 +11,7 @@
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "env:sync": "node -e \"require('fs').copyFileSync('.env','apps/backend/.env')\"",
+    "env:sync": "node -e \"const fs=require('fs'); fs.copyFileSync('.env','apps/backend/.env'); fs.copyFileSync('.env','apps/frontend/.env.local');\"",
     "db:migrate": "npm run env:sync && npm run db:migrate -w @jaryan/backend",
     "db:seed": "npm run env:sync && npm run db:seed -w @jaryan/backend",
     "dev:backend": "npm run env:sync && npm run dev -w @jaryan/backend",
