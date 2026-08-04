@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
   Table,
+  TableActions,
   TableBody,
   TableCell,
   TableHead,
@@ -93,21 +94,23 @@ export function AuditLogsTable({
               </TableCell>
               <TableCell>
                 <div className="flex flex-col items-center">
-                  <Tooltip content={detailsLabel}>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={detailsLabel}
-                      aria-expanded={isExpanded}
-                      onClick={() => onToggleExpand(item.id)}
-                    >
-                      <Icon
-                        name={isExpanded ? 'eye-closed' : 'eye'}
-                        className="text-base"
-                      />
-                    </Button>
-                  </Tooltip>
+                  <TableActions>
+                    <Tooltip content={detailsLabel}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        aria-label={detailsLabel}
+                        aria-expanded={isExpanded}
+                        onClick={() => onToggleExpand(item.id)}
+                      >
+                        <Icon
+                          name={isExpanded ? 'eye-closed-bold' : 'eye-bold'}
+                          className="text-base"
+                        />
+                      </Button>
+                    </Tooltip>
+                  </TableActions>
                   {isExpanded ? (
                     <div
                       className={cn(

@@ -68,18 +68,42 @@ Permissions follow the pattern: `{resource}.{action}`
 
 ## Enforcement
 
-- Permissions are enforced via Guards on the backend
+- Permissions are enforced via `CaslGuard` and `@CheckAbility` on the backend
+- Permission strings are mapped to CASL rules in `@jaryan/shared/src/authorization`
 - Never hardcode permissions inside business logic
 - Never rely on client-side permission checks
-- Always reuse the existing permission system
+- Always reuse the shared CASL ability factory
+
+## CASL Mapping
+
+Each permission string maps to a CASL action and subject. Examples:
+
+| Permission | CASL |
+|------------|------|
+| `events.read` | `read` on `Event` |
+| `inventory.manage` | `manage` on `Asset` |
+| `users.manage-roles` | `manageRoles` on `User` |
+| `accounting.view` | `view` on `Accounting` |
+
+Inventory read/create/update/delete permissions apply to `Asset`, `AssetCategory`, and `Warehouse`.
+
+## Custom Roles
+
+Roles are managed via `GET/POST/PATCH/DELETE /roles` and the permission catalog via `GET /permissions`.
+
+- Custom roles combine any subset of the catalog above
+- Permission strings themselves are not created from the UI
+- JWT permissions refresh on login/refresh after a role change
 
 ## Ownership
 
-Some permissions require ownership checks in addition to role permissions:
+Ownership is applied where it matters for the threat model:
 
-- Users can always edit their own profile
-- Content creators can edit their own content
-- Admins can override ownership restrictions
+- Users can always edit their own profile (CASL conditions on `User`)
+- Changing own email or password requires the current password
+- Media delete is limited to the uploader, unless the actor is an admin role
+- Events, inventory, and similar modules are shared by permission (not per-creator ownership)
+- Admins can override user/media ownership restrictions
 
 ## Related Documents
 

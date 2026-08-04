@@ -31,7 +31,8 @@
     "mainNavigation": "القائمة الرئيسية",
     "dashboardNavigation": "قائمة لوحة التحكم",
     "auditLogs": "سجلات التدقيق",
-    "users": "المستخدمون"
+    "users": "المستخدمون",
+    "roles": "الأدوار"
   },
   "home": {
     "title": "معهد جريان الثقافي",
@@ -97,6 +98,67 @@
     "EVENT_MANAGER": "مدير الفعاليات",
     "INVENTORY_MANAGER": "مدير المخزون",
     "USER": "مستخدم"
+  },
+  "roleDescriptions": {
+    "SUPER_ADMIN": "وصول كامل لجميع أقسام النظام",
+    "ADMIN": "إدارة المعهد ومعظم العمليات",
+    "ACCOUNTANT": "السجلات المالية وسير المحاسبة",
+    "EVENT_MANAGER": "إنشاء وتعديل ونشر الفعاليات",
+    "INVENTORY_MANAGER": "إدارة المستودعات والأصول والتحويلات",
+    "USER": "وصول محدود للمستخدمين العاديين"
+  },
+  "permissionGroups": {
+    "events": "الفعاليات",
+    "inventory": "المخزون",
+    "accounting": "المحاسبة",
+    "media": "الوسائط",
+    "users": "المستخدمون",
+    "settings": "الإعدادات",
+    "audit": "التدقيق",
+    "other": "أخرى"
+  },
+  "permissions": {
+    "events": {
+      "read": "عرض الفعاليات",
+      "create": "إنشاء فعاليات",
+      "update": "تعديل الفعاليات",
+      "delete": "حذف الفعاليات",
+      "publish": "نشر وأرشفة الفعاليات"
+    },
+    "inventory": {
+      "read": "عرض المخزون",
+      "create": "إنشاء أصول ومستودعات",
+      "update": "تعديل عناصر المخزون",
+      "delete": "حذف عناصر المخزون",
+      "manage": "التحويل والتحكم الكامل بالمخزون",
+      "export": "تصدير تقارير المخزون"
+    },
+    "accounting": {
+      "view": "عرض السجلات المالية",
+      "create": "إنشاء سجلات مالية",
+      "edit": "تعديل السجلات المالية",
+      "delete": "حذف السجلات المالية",
+      "approve": "الموافقة على الطلبات المالية",
+      "export": "تصدير التقارير المالية"
+    },
+    "media": {
+      "upload": "رفع ملفات الوسائط",
+      "delete": "حذف ملفات الوسائط"
+    },
+    "users": {
+      "read": "عرض المستخدمين",
+      "create": "إنشاء مستخدمين",
+      "update": "تعديل المستخدمين",
+      "delete": "تعطيل المستخدمين",
+      "manage-roles": "إدارة الأدوار والصلاحيات"
+    },
+    "settings": {
+      "read": "عرض إعدادات المعهد",
+      "update": "تحديث إعدادات المعهد"
+    },
+    "audit": {
+      "read": "عرض سجلات التدقيق"
+    }
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -228,6 +290,9 @@
     "password": "كلمة المرور",
     "passwordOptionalHint": "اتركه فارغًا للاحتفاظ بكلمة المرور الحالية.",
     "passwordMinLength": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "currentPassword": "كلمة المرور الحالية",
+    "currentPasswordHint": "مطلوبة عند تغيير البريد الإلكتروني أو كلمة المرور.",
+    "currentPasswordRequired": "كلمة المرور الحالية مطلوبة لتغيير البريد أو كلمة المرور.",
     "role": "الدور",
     "allRoles": "كل الأدوار",
     "status": "الحالة",
@@ -264,6 +329,58 @@
     "pageLabel": "الصفحة",
     "previousPage": "السابق",
     "nextPage": "التالي"
+  },
+  "dashboardRoles": {
+    "titlePage": "إدارة الأدوار",
+    "title": "الأدوار والصلاحيات",
+    "subtitle": "أنشئ أدوارًا مخصصة وعيّن مستويات الصلاحيات.",
+    "name": "اسم الدور",
+    "namePlaceholder": "EVENT_EDITOR",
+    "nameHint": "استخدم UPPER_SNAKE_CASE. أسماء الأدوار النظامية محجوزة.",
+    "nameRequired": "اسم الدور مطلوب.",
+    "nameInvalidFormat": "يجب أن يكون اسم الدور بصيغة UPPER_SNAKE_CASE (أحرف وأرقام وشرطة سفلية).",
+    "descriptionRequired": "الوصف مطلوب.",
+    "permissionsRequired": "اختر صلاحية واحدة على الأقل.",
+    "description": "الوصف",
+    "permissions": "الصلاحيات",
+    "users": "المستخدمون",
+    "type": "النوع",
+    "systemBadge": "نظامي",
+    "customBadge": "مخصص",
+    "actions": "إجراءات",
+    "create": "دور جديد",
+    "createTitle": "إنشاء دور",
+    "createSubtitle": "اختر اسمًا والصلاحيات لهذا الدور.",
+    "edit": "تعديل",
+    "editTitle": "تعديل الدور",
+    "editSubtitle": "حدّث الوصف ومجموعة الصلاحيات.",
+    "createSubmit": "إنشاء الدور",
+    "updateSubmit": "حفظ التغييرات",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "deleteConfirm": "هل أنت متأكد من حذف هذا الدور؟",
+    "selectGroup": "تحديد الكل",
+    "deselectGroup": "إلغاء الكل",
+    "selectedCount": "{count} محدد",
+    "selectionSummary": "تغطية الصلاحيات",
+    "basicsSection": "تفاصيل الدور",
+    "basicsSectionHint": "الاسم والوصف لمستوى الوصول هذا.",
+    "permissionsSection": "مجموعة الصلاحيات",
+    "permissionsSectionHint": "اختر ما يمكن لهذا الدور فعله عبر الوحدات.",
+    "descriptionPlaceholder": "ملخص قصير عن متى يُستخدم هذا الدور",
+    "searchPermissions": "بحث الصلاحيات",
+    "searchPermissionsPlaceholder": "ابحث بالاسم أو الوصف…",
+    "noPermissionsMatch": "لا توجد صلاحيات مطابقة لبحثك.",
+    "selectRemaining": "تحديد الباقي",
+    "userCountLabel": "{count} مستخدمون معيّنون",
+    "backToList": "العودة إلى الأدوار",
+    "superAdminLocked": "لا يمكن تعديل صلاحيات SUPER_ADMIN.",
+    "emptyTitle": "لا توجد أدوار بعد",
+    "emptyDescription": "أنشئ دورًا مخصصًا للبدء.",
+    "forbiddenTitle": "الوصول مرفوض",
+    "forbiddenDescription": "ليس لديك صلاحية إدارة الأدوار.",
+    "notFoundTitle": "الدور غير موجود",
+    "notFoundDescription": "هذا الدور غير موجود أو تم حذفه."
   },
   "auditLogs": {
     "title": "سجلات التدقيق",

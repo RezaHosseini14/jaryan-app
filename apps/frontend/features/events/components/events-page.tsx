@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 
 import Link from 'next/link';
 
-import { PERMISSIONS, type IEventListQuery } from '@jaryan/shared';
+import { type IEventListQuery } from '@jaryan/shared';
 
 import { EventsFilters, type IEventsFilterValues } from '@/features/events/components/events-filters';
 import { EventsTable } from '@/features/events/components/events-table';
@@ -14,7 +14,7 @@ import {
   usePublishEvent,
 } from '@/features/events/hooks/use-event-mutations';
 import { useEvents } from '@/features/events/hooks/use-events';
-import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
+import { useAppAbility } from '@/features/auth/hooks/use-app-ability';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -48,25 +48,17 @@ function toIsoEndOfDay(dateValue: string): string | undefined {
   return new Date(`${dateValue}T23:59:59.999`).toISOString();
 }
 
-function hasPermission(
-  permissions: ReadonlyArray<string> | undefined,
-  permission: string,
-): boolean {
-  return permissions?.includes(permission) ?? false;
-}
-
 export function EventsPage() {
   const { t, locale } = useTranslations();
-  const { data: currentUser } = useCurrentUser();
+  const ability = useAppAbility();
   const [filters, setFilters] = useState<IEventsFilterValues>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [pendingActionId, setPendingActionId] = useState<string | null>(null);
 
-  const permissions = currentUser?.role.permissions;
-  const canCreate = hasPermission(permissions, PERMISSIONS.EVENTS_CREATE);
-  const canUpdate = hasPermission(permissions, PERMISSIONS.EVENTS_UPDATE);
-  const canDelete = hasPermission(permissions, PERMISSIONS.EVENTS_DELETE);
-  const canPublish = hasPermission(permissions, PERMISSIONS.EVENTS_PUBLISH);
+  const canCreate = ability.can('create', 'Event');
+  const canUpdate = ability.can('update', 'Event');
+  const canDelete = ability.can('delete', 'Event');
+  const canPublish = ability.can('publish', 'Event');
 
   const query = useMemo<IEventListQuery>(
     () => ({

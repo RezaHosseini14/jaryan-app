@@ -87,12 +87,86 @@ export const MEDIA_TYPE_VALUES = Object.values(MEDIA_TYPES);
 
 export const MAX_IMAGE_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024;
 
+export const MAX_VIDEO_UPLOAD_SIZE_BYTES = 100 * 1024 * 1024;
+
+export const MAX_AUDIO_UPLOAD_SIZE_BYTES = 50 * 1024 * 1024;
+
 export const ALLOWED_IMAGE_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
 ] as const;
+
+export const ALLOWED_VIDEO_MIME_TYPES = [
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+] as const;
+
+export const ALLOWED_AUDIO_MIME_TYPES = [
+  'audio/mpeg',
+  'audio/mp4',
+  'audio/wav',
+  'audio/ogg',
+  'audio/webm',
+] as const;
+
+export const ENCRYPTION_ALGORITHM = 'AES-GCM';
+
+export const ENCRYPTION_VERSION = 1;
+
+export const ENCRYPTION_IV_BYTES = 12;
+
+export const ENCRYPTION_AUTH_TAG_BYTES = 16;
+
+export const ENCRYPTION_KEY_BYTES = 32;
+
+export const ENCRYPTION_HEADER = 'X-Jaryan-Encrypted';
+
+export const ASSET_STATUSES = {
+  AVAILABLE: 'available',
+  BORROWED: 'borrowed',
+  DAMAGED: 'damaged',
+  LOST: 'lost',
+  ARCHIVED: 'archived',
+} as const;
+
+export const ASSET_STATUS_VALUES = Object.values(ASSET_STATUSES);
+
+export const ASSET_SORT_FIELDS = {
+  CREATED_AT: 'createdAt',
+  UPDATED_AT: 'updatedAt',
+  NAME: 'name',
+  CODE: 'code',
+  STATUS: 'status',
+  PURCHASE_DATE: 'purchaseDate',
+} as const;
+
+export const ASSET_SORT_FIELD_VALUES = Object.values(ASSET_SORT_FIELDS);
+
+export const ASSET_CATEGORY_SORT_FIELDS = {
+  CREATED_AT: 'createdAt',
+  UPDATED_AT: 'updatedAt',
+  NAME: 'name',
+} as const;
+
+export const ASSET_CATEGORY_SORT_FIELD_VALUES = Object.values(ASSET_CATEGORY_SORT_FIELDS);
+
+export const WAREHOUSE_SORT_FIELDS = {
+  CREATED_AT: 'createdAt',
+  UPDATED_AT: 'updatedAt',
+  NAME: 'name',
+  CODE: 'code',
+} as const;
+
+export const WAREHOUSE_SORT_FIELD_VALUES = Object.values(WAREHOUSE_SORT_FIELDS);
+
+export const MAX_ASSET_PURCHASE_PRICE = 999_999_999;
+
+export const MAX_MEDIA_UPLOAD_FILE_COUNT = 10;
+
+export const MAX_MEDIA_UPLOAD_SIZE_BYTES = MAX_VIDEO_UPLOAD_SIZE_BYTES;
 
 export const SORT_ORDERS = {
   ASC: 'asc',

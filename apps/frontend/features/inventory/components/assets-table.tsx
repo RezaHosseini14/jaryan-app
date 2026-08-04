@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import type { IAsset, AssetStatus } from '@jaryan/shared';
 import { ASSET_STATUS_VALUES } from '@jaryan/shared';
 
@@ -7,11 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
   Table,
+  TableActions,
   TableBody,
   TableCell,
   TableHead,
   TableHeaderCell,
   TableRow,
+  tableActionLinkClassName,
 } from '@/components/ui/table';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
@@ -118,16 +122,16 @@ export function AssetsTable({
                 {formatDateTime(asset.purchaseDate, locale)}
               </TableCell>
               <TableCell>
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <TableActions>
                   {canUpdate ? (
                     <Tooltip content={editLabel}>
-                      <a
+                      <Link
                         href={withLocale(locale, `/dashboard/inventory/assets/${asset.id}/edit`)}
                         aria-label={editLabel}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-transparent transition-colors hover:bg-muted"
+                        className={tableActionLinkClassName}
                       >
-                        <Icon name="edit" className="text-base" />
-                      </a>
+                        <Icon name="pen-new-square-bold" className="text-base" />
+                      </Link>
                     </Tooltip>
                   ) : null}
 
@@ -141,7 +145,7 @@ export function AssetsTable({
                         aria-label={transferLabel}
                         onClick={() => onTransfer(asset)}
                       >
-                        <Icon name="inventory" className="text-base" />
+                        <Icon name="box-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
@@ -156,11 +160,11 @@ export function AssetsTable({
                         aria-label={deleteLabel}
                         onClick={() => onDelete(asset.id)}
                       >
-                        <Icon name="delete" className="text-base" />
+                        <Icon name="trash-bin-trash-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
-                </div>
+                </TableActions>
               </TableCell>
             </TableRow>
           );

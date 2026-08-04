@@ -12,16 +12,12 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PERMISSIONS } from '@jaryan/shared';
-
 import { CreateWarehouseDto } from './dto/create-warehouse.dto';
 import { ListWarehousesDto } from './dto/list-warehouses.dto';
 import { UpdateWarehouseDto } from './dto/update-warehouse.dto';
 import { WarehousesService } from './warehouses.service';
-import {
-  CurrentUser,
-  RequirePermissions,
-} from '@/shared/decorators/auth.decorators';
+import { CheckAbility } from '@/shared/decorators/check-ability.decorator';
+import { CurrentUser } from '@/shared/decorators/auth.decorators';
 import type { IAuthenticatedUser } from '@/shared/types/auth.types';
 
 @Controller('warehouses')
@@ -29,7 +25,7 @@ export class WarehousesController {
   constructor(private readonly warehousesService: WarehousesService) {}
 
   @Get()
-  @RequirePermissions(PERMISSIONS.INVENTORY_READ)
+  @CheckAbility({ action: 'read', subject: 'Warehouse' })
   async findAll(@Query() query: ListWarehousesDto) {
     const data = await this.warehousesService.findAll({
       page: query.page,
@@ -47,7 +43,7 @@ export class WarehousesController {
   }
 
   @Get(':id')
-  @RequirePermissions(PERMISSIONS.INVENTORY_READ)
+  @CheckAbility({ action: 'read', subject: 'Warehouse' })
   async findById(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.warehousesService.findById(id);
 
@@ -58,7 +54,7 @@ export class WarehousesController {
   }
 
   @Post()
-  @RequirePermissions(PERMISSIONS.INVENTORY_CREATE)
+  @CheckAbility({ action: 'create', subject: 'Warehouse' })
   async create(
     @Body() body: CreateWarehouseDto,
     @CurrentUser() user: IAuthenticatedUser,
@@ -72,7 +68,7 @@ export class WarehousesController {
   }
 
   @Patch(':id')
-  @RequirePermissions(PERMISSIONS.INVENTORY_UPDATE)
+  @CheckAbility({ action: 'update', subject: 'Warehouse' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateWarehouseDto,
@@ -88,7 +84,7 @@ export class WarehousesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions(PERMISSIONS.INVENTORY_DELETE)
+  @CheckAbility({ action: 'delete', subject: 'Warehouse' })
   async remove(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: IAuthenticatedUser,

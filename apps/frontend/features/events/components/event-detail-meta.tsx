@@ -51,16 +51,16 @@ export function EventDetailMeta({
 }: IEventDetailMetaProps) {
   return (
     <dl className={cn('grid gap-3 sm:grid-cols-2', className)}>
-      <EventDetailMetaItem icon="events" label={startDateLabel} value={startDate} />
-      <EventDetailMetaItem icon="events" label={endDateLabel} value={endDate} />
+      <EventDetailMetaItem icon="calendar-bold" label={startDateLabel} value={startDate} />
+      <EventDetailMetaItem icon="calendar-bold" label={endDateLabel} value={endDate} />
       <EventDetailMetaItem
-        icon="location"
+        icon="map-point-bold"
         label={locationLabel}
         value={location ?? '—'}
         className={organizerName ? undefined : 'sm:col-span-2'}
       />
       {organizerName ? (
-        <EventDetailMetaItem icon="users" label={organizerLabel} value={organizerName} />
+        <EventDetailMetaItem icon="users-group-rounded-bold" label={organizerLabel} value={organizerName} />
       ) : null}
     </dl>
   );

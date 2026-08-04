@@ -5,6 +5,8 @@ import { dirname, join } from 'path';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import type { StorageDriver } from '@/config/storage.config';
+
 import type {
   IStorageGetRange,
   IStorageGetResult,
@@ -39,6 +41,12 @@ export class LocalFilesystemStorageProvider implements IStorageProvider, OnModul
   }
 
   async onModuleInit(): Promise<void> {
+    const driver = this.configService.get<StorageDriver>('storage.driver', 'local');
+
+    if (driver !== 'local') {
+      return;
+    }
+
     try {
       await this.ensureBucket();
       this.logger.log(`Local media storage ready at ${this.storageRoot}`);

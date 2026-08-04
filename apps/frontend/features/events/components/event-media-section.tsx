@@ -94,7 +94,7 @@ export function EventMediaSection({
 
       {hasVideos ? (
         <div className="event-section-panel space-y-5 p-5 sm:p-6">
-          <MediaSectionHeading icon="videos-bold-duotone">{t('events.mediaVideos')}</MediaSectionHeading>
+          <MediaSectionHeading icon="video-library-bold-duotone">{t('events.mediaVideos')}</MediaSectionHeading>
           <MediaFileList
             items={groupedMedia.videos}
             renderItem={(mediaItem) => {
@@ -120,7 +120,7 @@ export function EventMediaSection({
 
       {hasAudio ? (
         <div className="event-section-panel space-y-5 p-5 sm:p-6">
-          <MediaSectionHeading icon="audios-bold-duotone">{t('events.mediaAudio')}</MediaSectionHeading>
+          <MediaSectionHeading icon="music-library-2-bold-duotone">{t('events.mediaAudio')}</MediaSectionHeading>
           <div className="divide-y divide-border/70 rounded-2xl border border-border/60 bg-background/40">
             {groupedMedia.audio.map((mediaItem) => (
               <div key={mediaItem.id} className="px-4 py-5 first:pt-4 last:pb-4">

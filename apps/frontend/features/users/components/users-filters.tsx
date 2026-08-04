@@ -56,8 +56,8 @@ export function UsersFilters({
           isSearchable
           options={roles.map((role) => ({
             value: role.id,
-            label: t(`roles.${role.name}`),
-            icon: <Icon name="users" className="text-base" />,
+            label: t(`roles.${role.name}`, role.name),
+            icon: <Icon name="users-group-rounded-bold" className="text-base" />,
           }))}
           onValueChange={(roleId) => updateField('roleId', roleId ?? '')}
         />
@@ -74,12 +74,12 @@ export function UsersFilters({
             {
               value: 'true',
               label: t('dashboardUsers.statusActive'),
-              icon: <Icon name="eye" className="text-base" />,
+              icon: <Icon name="eye-bold" className="text-base" />,
             },
             {
               value: 'false',
               label: t('dashboardUsers.statusInactive'),
-              icon: <Icon name="eye-closed" className="text-base" />,
+              icon: <Icon name="eye-closed-bold" className="text-base" />,
             },
           ]}
           onValueChange={(isActive) => updateField('isActive', isActive ?? '')}

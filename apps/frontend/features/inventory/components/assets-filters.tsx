@@ -80,7 +80,7 @@ export function AssetsFilters({
           options={warehouses.map((warehouse) => ({
             value: warehouse.id,
             label: warehouse.label,
-            icon: <Icon name="inventory" className="text-base" />,
+            icon: <Icon name="box-bold" className="text-base" />,
           }))}
           onValueChange={(warehouseId) => updateField('warehouseId', warehouseId ?? '')}
         />

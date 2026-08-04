@@ -3,12 +3,11 @@
 import { useRouter } from 'next/navigation';
 
 import {
-  PERMISSIONS,
   type ICreateAssetInput,
   type IUpdateAssetInput,
 } from '@jaryan/shared';
 
-import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
+import { useAppAbility } from '@/features/auth/hooks/use-app-ability';
 import { AssetForm } from '@/features/inventory/components/asset-form';
 import {
   useCreateAsset,
@@ -32,17 +31,10 @@ interface IAssetFormPageProps {
   readonly assetId?: string;
 }
 
-function hasPermission(
-  permissions: ReadonlyArray<string> | undefined,
-  permission: string,
-): boolean {
-  return permissions?.includes(permission) ?? false;
-}
-
 export function AssetFormPage({ mode, assetId }: IAssetFormPageProps) {
   const { t, locale } = useTranslations();
   const router = useRouter();
-  const { data: currentUser } = useCurrentUser();
+  const ability = useAppAbility();
   const createAsset = useCreateAsset();
   const updateAsset = useUpdateAsset(assetId ?? '');
   const assetQuery = useAsset(mode === 'edit' ? (assetId ?? null) : null);
@@ -50,9 +42,8 @@ export function AssetFormPage({ mode, assetId }: IAssetFormPageProps) {
   const warehousesQuery = useWarehouses({ page: 1, limit: 100, isActive: true }, true);
   const usersQuery = useUsers({ page: 1, limit: 100, isActive: true }, true);
 
-  const permissions = currentUser?.role.permissions;
-  const canCreate = hasPermission(permissions, PERMISSIONS.INVENTORY_CREATE);
-  const canUpdate = hasPermission(permissions, PERMISSIONS.INVENTORY_UPDATE);
+  const canCreate = ability.can('create', 'Asset');
+  const canUpdate = ability.can('update', 'Asset');
   const canAccess = mode === 'create' ? canCreate : canUpdate;
 
   function navigateToList(): void {

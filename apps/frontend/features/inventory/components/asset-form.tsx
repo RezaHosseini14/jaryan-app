@@ -202,7 +202,7 @@ export function AssetForm({
                 options={warehouses.map((warehouse) => ({
                   value: warehouse.id,
                   label: `${warehouse.name} (${warehouse.code})`,
-                  icon: <Icon name="inventory" className="text-base" />,
+                  icon: <Icon name="box-bold" className="text-base" />,
                 }))}
                 onValueChange={(warehouseId) => {
                   if (warehouseId) {
@@ -252,7 +252,7 @@ export function AssetForm({
                 options={users.map((user) => ({
                   value: user.id,
                   label: `${user.firstName} ${user.lastName}`,
-                  icon: <Icon name="users" className="text-base" />,
+                  icon: <Icon name="users-group-rounded-bold" className="text-base" />,
                 }))}
                 onValueChange={(userId) => field.onChange(userId ?? '')}
               />

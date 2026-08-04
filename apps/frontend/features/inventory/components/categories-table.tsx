@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
   Table,
+  TableActions,
   TableBody,
   TableCell,
   TableHead,
@@ -71,7 +72,7 @@ export function CategoriesTable({
                 {formatDateTime(category.createdAt, locale)}
               </TableCell>
               <TableCell>
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <TableActions>
                   {canUpdate ? (
                     <Tooltip content={editLabel}>
                       <Button
@@ -82,7 +83,7 @@ export function CategoriesTable({
                         aria-label={editLabel}
                         onClick={() => onEdit(category)}
                       >
-                        <Icon name="edit" className="text-base" />
+                        <Icon name="pen-new-square-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
@@ -97,11 +98,11 @@ export function CategoriesTable({
                         aria-label={deleteLabel}
                         onClick={() => onDelete(category.id)}
                       >
-                        <Icon name="delete" className="text-base" />
+                        <Icon name="trash-bin-trash-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
-                </div>
+                </TableActions>
               </TableCell>
             </TableRow>
           );

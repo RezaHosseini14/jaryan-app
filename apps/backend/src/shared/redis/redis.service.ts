@@ -14,6 +14,7 @@ export class RedisService implements OnModuleDestroy {
       'redis://localhost:6379';
 
     this.client = new Redis(redisUrl, {
+      lazyConnect: true,
       connectTimeout: 2_000,
       maxRetriesPerRequest: 1,
       enableOfflineQueue: false,
@@ -30,6 +31,15 @@ export class RedisService implements OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
-    await this.client.quit();
+    if (this.client.status === 'wait') {
+      this.client.disconnect();
+      return;
+    }
+
+    try {
+      await this.client.quit();
+    } catch {
+      this.client.disconnect();
+    }
   }
 }

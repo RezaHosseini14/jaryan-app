@@ -5,7 +5,6 @@ import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 
 import {
-  PERMISSIONS,
   type AssetStatus,
   type IAsset,
   type IAssetCategory,
@@ -22,7 +21,7 @@ import {
   type IWarehouseListQuery,
 } from '@jaryan/shared';
 
-import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
+import { useAppAbility } from '@/features/auth/hooks/use-app-ability';
 import {
   AssetsFilters,
   type IAssetsFilterValues,
@@ -71,16 +70,9 @@ const DEFAULT_ASSET_FILTERS: IAssetsFilterValues = {
 
 const PAGE_SIZE = 20;
 
-function hasPermission(
-  permissions: ReadonlyArray<string> | undefined,
-  permission: string,
-): boolean {
-  return permissions?.includes(permission) ?? false;
-}
-
 export function InventoryPage() {
   const { t, locale } = useTranslations();
-  const { data: currentUser } = useCurrentUser();
+  const ability = useAppAbility();
   const [activeTab, setActiveTab] = useState<InventoryTab>('assets');
   const [page, setPage] = useState(1);
   const [assetFilters, setAssetFilters] = useState<IAssetsFilterValues>(DEFAULT_ASSET_FILTERS);
@@ -97,12 +89,11 @@ export function InventoryPage() {
   const [editingCategory, setEditingCategory] = useState<IAssetCategory | null>(null);
   const [transferAsset, setTransferAsset] = useState<IAsset | null>(null);
 
-  const permissions = currentUser?.role.permissions;
-  const canRead = hasPermission(permissions, PERMISSIONS.INVENTORY_READ);
-  const canCreate = hasPermission(permissions, PERMISSIONS.INVENTORY_CREATE);
-  const canUpdate = hasPermission(permissions, PERMISSIONS.INVENTORY_UPDATE);
-  const canDelete = hasPermission(permissions, PERMISSIONS.INVENTORY_DELETE);
-  const canManage = hasPermission(permissions, PERMISSIONS.INVENTORY_MANAGE);
+  const canRead = ability.can('read', 'Asset');
+  const canCreate = ability.can('create', 'Asset');
+  const canUpdate = ability.can('update', 'Asset');
+  const canDelete = ability.can('delete', 'Asset');
+  const canManage = ability.can('manage', 'Asset');
 
   const assetQuery = useMemo<IAssetListQuery>(
     () => ({

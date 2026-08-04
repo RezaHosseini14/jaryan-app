@@ -117,7 +117,7 @@ export function PublicEventDetailPage({ slug }: IPublicEventDetailPageProps) {
             className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/70 px-4 py-2 text-sm font-medium text-muted-foreground backdrop-blur-sm transition-colors hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
           >
             {t('events.backToList')}
-            <Icon name="caret" className="-rotate-90 text-xs rtl:rotate-90" />
+            <Icon name="alt-arrow-down-bold" className="-rotate-90 text-xs rtl:rotate-90" />
           </Link>
         </div>
         {coverSlide ? <EventCoverHero image={coverSlide} /> : null}

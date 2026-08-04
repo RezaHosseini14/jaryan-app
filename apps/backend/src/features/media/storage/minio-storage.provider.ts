@@ -2,12 +2,16 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as Minio from 'minio';
 
+import type { StorageDriver } from '@/config/storage.config';
+
 import type {
   IStorageGetRange,
   IStorageGetResult,
   IStorageProvider,
   IStoragePutInput,
 } from './storage.interface';
+
+const MINIO_INIT_TIMEOUT_MS = 3_000;
 
 @Injectable()
 export class MinioStorageProvider implements IStorageProvider, OnModuleInit {
@@ -33,8 +37,22 @@ export class MinioStorageProvider implements IStorageProvider, OnModuleInit {
   }
 
   async onModuleInit(): Promise<void> {
+    const driver = this.configService.get<StorageDriver>('storage.driver', 'minio');
+
+    // Still registered when STORAGE_DRIVER=local — skip remote calls so bootstrap does not hang.
+    if (driver !== 'minio') {
+      return;
+    }
+
     try {
-      await this.ensureBucket();
+      await Promise.race([
+        this.ensureBucket(),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => {
+            reject(new Error(`timed out after ${MINIO_INIT_TIMEOUT_MS}ms`));
+          }, MINIO_INIT_TIMEOUT_MS);
+        }),
+      ]);
     } catch (error) {
       this.logger.warn(
         `MinIO bucket initialization failed: ${error instanceof Error ? error.message : 'Unknown error'}`,

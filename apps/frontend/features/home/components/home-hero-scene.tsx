@@ -107,7 +107,7 @@ export function HomeHeroScene({ getTransform, getHeroTilt }: IHomeHeroSceneProps
         >
           <span className="home-hero__badge">
             <span className="home-hero__badge-dot" aria-hidden="true" />
-            <Icon name="events" className="text-sm" />
+            <Icon name="calendar-bold" className="text-sm" />
             {t('home.heroBadge')}
           </span>
 
@@ -122,7 +122,7 @@ export function HomeHeroScene({ getTransform, getHeroTilt }: IHomeHeroSceneProps
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <Link href={withLocale(locale, '/events')} className="home-cta-primary">
               {t('home.browseEvents')}
-              <Icon name="caret" className="text-xs rotate-90 rtl:-rotate-90" />
+              <Icon name="alt-arrow-down-bold" className="text-xs rotate-90 rtl:-rotate-90" />
             </Link>
             <Link href={withLocale(locale, '/articles')} className="home-cta-secondary">
               {t('home.readArticles')}

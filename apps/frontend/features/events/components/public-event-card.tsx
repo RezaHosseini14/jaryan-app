@@ -39,14 +39,14 @@ export function PublicEventCard({
             />
           ) : (
             <div className="flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br from-primary/15 via-muted to-accent/15">
-              <Icon name="events" className="text-4xl text-primary/50" />
+              <Icon name="calendar-bold" className="text-4xl text-primary/50" />
             </div>
           )}
 
           <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
 
           <div className="absolute start-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
-            <Icon name="events" className="text-sm" />
+            <Icon name="calendar-bold" className="text-sm" />
             <span className="max-w-[12rem] truncate">{dateLabel}</span>
           </div>
         </div>
@@ -64,7 +64,7 @@ export function PublicEventCard({
           {event.location ? (
             <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Icon name="location" className="text-sm" />
+                <Icon name="map-point-bold" className="text-sm" />
               </span>
               <span className="line-clamp-1">
                 {locationLabel}: {event.location}
@@ -74,7 +74,7 @@ export function PublicEventCard({
 
           <span className="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-primary">
             {viewDetailsLabel}
-            <Icon name="caret" className="rotate-90 text-xs transition-transform group-hover:translate-x-0.5 rtl:-rotate-90 rtl:group-hover:-translate-x-0.5" />
+            <Icon name="alt-arrow-down-bold" className="rotate-90 text-xs transition-transform group-hover:translate-x-0.5 rtl:-rotate-90 rtl:group-hover:-translate-x-0.5" />
           </span>
         </div>
       </Link>

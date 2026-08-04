@@ -12,18 +12,14 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PERMISSIONS } from '@jaryan/shared';
-
 import { AssetsService } from './assets.service';
 import { CreateAssetDto } from './dto/create-asset.dto';
 import { ListAssetTransfersDto } from './dto/list-asset-transfers.dto';
 import { ListAssetsDto } from './dto/list-assets.dto';
 import { TransferAssetDto } from './dto/transfer-asset.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
-import {
-  CurrentUser,
-  RequirePermissions,
-} from '@/shared/decorators/auth.decorators';
+import { CheckAbility } from '@/shared/decorators/check-ability.decorator';
+import { CurrentUser } from '@/shared/decorators/auth.decorators';
 import type { IAuthenticatedUser } from '@/shared/types/auth.types';
 
 @Controller('assets')
@@ -31,7 +27,7 @@ export class AssetsController {
   constructor(private readonly assetsService: AssetsService) {}
 
   @Get('transfers')
-  @RequirePermissions(PERMISSIONS.INVENTORY_READ)
+  @CheckAbility({ action: 'read', subject: 'Asset' })
   async findTransfers(@Query() query: ListAssetTransfersDto) {
     const data = await this.assetsService.findTransfers({
       page: query.page,
@@ -47,7 +43,7 @@ export class AssetsController {
   }
 
   @Get()
-  @RequirePermissions(PERMISSIONS.INVENTORY_READ)
+  @CheckAbility({ action: 'read', subject: 'Asset' })
   async findAll(@Query() query: ListAssetsDto) {
     const data = await this.assetsService.findAll({
       page: query.page,
@@ -68,7 +64,7 @@ export class AssetsController {
   }
 
   @Get(':id')
-  @RequirePermissions(PERMISSIONS.INVENTORY_READ)
+  @CheckAbility({ action: 'read', subject: 'Asset' })
   async findById(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.assetsService.findById(id);
 
@@ -79,7 +75,7 @@ export class AssetsController {
   }
 
   @Post()
-  @RequirePermissions(PERMISSIONS.INVENTORY_CREATE)
+  @CheckAbility({ action: 'create', subject: 'Asset' })
   async create(
     @Body() body: CreateAssetDto,
     @CurrentUser() user: IAuthenticatedUser,
@@ -93,7 +89,7 @@ export class AssetsController {
   }
 
   @Patch(':id')
-  @RequirePermissions(PERMISSIONS.INVENTORY_UPDATE)
+  @CheckAbility({ action: 'update', subject: 'Asset' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateAssetDto,
@@ -108,7 +104,7 @@ export class AssetsController {
   }
 
   @Post(':id/transfer')
-  @RequirePermissions(PERMISSIONS.INVENTORY_MANAGE)
+  @CheckAbility({ action: 'manage', subject: 'Asset' })
   async transfer(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: TransferAssetDto,
@@ -124,7 +120,7 @@ export class AssetsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions(PERMISSIONS.INVENTORY_DELETE)
+  @CheckAbility({ action: 'delete', subject: 'Asset' })
   async remove(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: IAuthenticatedUser,

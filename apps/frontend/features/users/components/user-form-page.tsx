@@ -2,8 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 
-import { PERMISSIONS, type ICreateUserInput, type IUpdateUserInput } from '@jaryan/shared';
+import {
+  isSuperAdminRole,
+  subject,
+  type ICreateUserInput,
+  type IUpdateUserInput,
+} from '@jaryan/shared';
 
+import { useAppAbility } from '@/features/auth/hooks/use-app-ability';
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
 import { UserForm } from '@/features/users/components/user-form';
 import { useRoles } from '@/features/users/hooks/use-roles';
@@ -24,27 +30,25 @@ interface IUserFormPageProps {
   readonly userId?: string;
 }
 
-function hasPermission(
-  permissions: ReadonlyArray<string> | undefined,
-  permission: string,
-): boolean {
-  return permissions?.includes(permission) ?? false;
-}
-
 export function UserFormPage({ mode, userId }: IUserFormPageProps) {
   const { t, locale } = useTranslations();
   const router = useRouter();
+  const ability = useAppAbility();
   const { data: currentUser } = useCurrentUser();
   const createUser = useCreateUser();
   const updateUser = useUpdateUser(userId ?? '');
   const userQuery = useUser(mode === 'edit' ? (userId ?? null) : null);
   const rolesQuery = useRoles(true);
 
-  const permissions = currentUser?.role.permissions;
-  const canCreate = hasPermission(permissions, PERMISSIONS.USERS_CREATE);
-  const canUpdate = hasPermission(permissions, PERMISSIONS.USERS_UPDATE);
-  const canManageRoles = hasPermission(permissions, PERMISSIONS.USERS_MANAGE_ROLES);
+  const canCreate = ability.can('create', 'User');
+  const canUpdate =
+    userId !== undefined
+      ? ability.can('update', subject('User', { id: userId }))
+      : ability.can('update', 'User');
+  const canManageRoles = ability.can('manageRoles', 'User');
   const canAccess = mode === 'create' ? canCreate : canUpdate;
+  const isSelfEdit = mode === 'edit' && currentUser?.id !== undefined && currentUser.id === userId;
+  const canAssignSuperAdmin = isSuperAdminRole(currentUser?.role.name ?? '');
 
   function navigateToList(): void {
     router.push(withLocale(locale, '/dashboard/users'));
@@ -124,6 +128,8 @@ export function UserFormPage({ mode, userId }: IUserFormPageProps) {
         initialUser={mode === 'edit' ? userQuery.data : undefined}
         roles={roles}
         canManageRoles={canManageRoles}
+        isSelfEdit={isSelfEdit}
+        canAssignSuperAdmin={canAssignSuperAdmin}
         isSubmitting={mode === 'create' ? createUser.isPending : updateUser.isPending}
         error={mode === 'create' ? createUser.error : updateUser.error}
         onSubmit={(input) => {

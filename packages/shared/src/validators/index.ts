@@ -185,6 +185,16 @@ export const updateUserSchema = z.object({
       return value;
     })
     .pipe(passwordSchema.optional()),
+  currentPassword: z
+    .string()
+    .optional()
+    .transform((value) => {
+      if (value === undefined || value.length === 0) {
+        return undefined;
+      }
+
+      return value;
+    }),
   firstName: z.string().trim().min(1, 'First name is required').max(100).optional(),
   lastName: z.string().trim().min(1, 'Last name is required').max(100).optional(),
   roleId: z.string().uuid('Invalid role').optional(),
@@ -217,3 +227,31 @@ export const userListQuerySchema = z.object({
 });
 
 export type IUserListQueryInput = z.infer<typeof userListQuerySchema>;
+
+const roleNameSchema = z
+  .string()
+  .trim()
+  .min(2, 'Role name is required')
+  .max(64)
+  .regex(/^[A-Z][A-Z0-9_]*$/, 'Role name must be UPPER_SNAKE_CASE')
+  .transform((value) => value.toUpperCase());
+
+export const createRoleSchema = z.object({
+  name: roleNameSchema,
+  description: z.string().trim().min(1, 'Description is required').max(255),
+  permissionIds: z.array(z.string().uuid()).min(1, 'Select at least one permission'),
+});
+
+export type ICreateRoleFormInput = z.infer<typeof createRoleSchema>;
+
+export const updateRoleSchema = z
+  .object({
+    description: z.string().trim().min(1).max(255).optional(),
+    permissionIds: z.array(z.string().uuid()).min(1).optional(),
+  })
+  .refine(
+    (value) => value.description !== undefined || value.permissionIds !== undefined,
+    { message: 'At least one field is required' },
+  );
+
+export type IUpdateRoleFormInput = z.infer<typeof updateRoleSchema>;

@@ -537,7 +537,7 @@ const CARET_SIDE_CLASSES: Record<DropdownCaretSide, string> = {
 export function DropdownCaret({ isOpen, className, side }: IDropdownCaretProps) {
   return (
     <Icon
-      name="caret"
+      name="alt-arrow-down-bold"
       className={cn(
         'shrink-0 text-muted-foreground transition-transform duration-200',
         side && CARET_SIDE_CLASSES[side],

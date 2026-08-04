@@ -31,7 +31,8 @@
     "mainNavigation": "Main navigation",
     "dashboardNavigation": "Dashboard navigation",
     "auditLogs": "Audit logs",
-    "users": "Users"
+    "users": "Users",
+    "roles": "Roles"
   },
   "home": {
     "title": "Jaryan Cultural Institute",
@@ -97,6 +98,67 @@
     "EVENT_MANAGER": "Event Manager",
     "INVENTORY_MANAGER": "Inventory Manager",
     "USER": "User"
+  },
+  "roleDescriptions": {
+    "SUPER_ADMIN": "Full system access across all modules",
+    "ADMIN": "Institute administration and most operations",
+    "ACCOUNTANT": "Financial records and accounting workflows",
+    "EVENT_MANAGER": "Create, edit, and publish events",
+    "INVENTORY_MANAGER": "Manage warehouses, assets, and transfers",
+    "USER": "Limited access for standard users"
+  },
+  "permissionGroups": {
+    "events": "Events",
+    "inventory": "Inventory",
+    "accounting": "Accounting",
+    "media": "Media",
+    "users": "Users",
+    "settings": "Settings",
+    "audit": "Audit",
+    "other": "Other"
+  },
+  "permissions": {
+    "events": {
+      "read": "View events",
+      "create": "Create events",
+      "update": "Edit events",
+      "delete": "Delete events",
+      "publish": "Publish and archive events"
+    },
+    "inventory": {
+      "read": "View inventory",
+      "create": "Create assets and warehouses",
+      "update": "Edit inventory items",
+      "delete": "Delete inventory items",
+      "manage": "Transfer and full inventory control",
+      "export": "Export inventory reports"
+    },
+    "accounting": {
+      "view": "View financial records",
+      "create": "Create financial records",
+      "edit": "Edit financial records",
+      "delete": "Delete financial records",
+      "approve": "Approve financial requests",
+      "export": "Export financial reports"
+    },
+    "media": {
+      "upload": "Upload media files",
+      "delete": "Delete media files"
+    },
+    "users": {
+      "read": "View users",
+      "create": "Create users",
+      "update": "Edit users",
+      "delete": "Deactivate users",
+      "manage-roles": "Manage roles and permissions"
+    },
+    "settings": {
+      "read": "View institute settings",
+      "update": "Update institute settings"
+    },
+    "audit": {
+      "read": "View audit logs"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -228,6 +290,9 @@
     "password": "Password",
     "passwordOptionalHint": "Leave blank to keep the current password.",
     "passwordMinLength": "Password must be at least 8 characters.",
+    "currentPassword": "Current password",
+    "currentPasswordHint": "Required when changing your email or password.",
+    "currentPasswordRequired": "Current password is required to change email or password.",
     "role": "Role",
     "allRoles": "All roles",
     "status": "Status",
@@ -264,6 +329,58 @@
     "pageLabel": "Page",
     "previousPage": "Previous",
     "nextPage": "Next"
+  },
+  "dashboardRoles": {
+    "titlePage": "Role management",
+    "title": "Roles & permissions",
+    "subtitle": "Create custom roles and assign permission levels.",
+    "name": "Role name",
+    "namePlaceholder": "EVENT_EDITOR",
+    "nameHint": "Use UPPER_SNAKE_CASE. System role names are reserved.",
+    "nameRequired": "Role name is required.",
+    "nameInvalidFormat": "Role name must be UPPER_SNAKE_CASE (letters, numbers, underscore).",
+    "descriptionRequired": "Description is required.",
+    "permissionsRequired": "Select at least one permission.",
+    "description": "Description",
+    "permissions": "Permissions",
+    "users": "Users",
+    "type": "Type",
+    "systemBadge": "System",
+    "customBadge": "Custom",
+    "actions": "Actions",
+    "create": "New role",
+    "createTitle": "Create role",
+    "createSubtitle": "Pick a name and the permissions this role should have.",
+    "edit": "Edit",
+    "editTitle": "Edit role",
+    "editSubtitle": "Update the description and permission set.",
+    "createSubmit": "Create role",
+    "updateSubmit": "Save changes",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleteConfirm": "Are you sure you want to delete this role?",
+    "selectGroup": "Select all",
+    "deselectGroup": "Clear",
+    "selectedCount": "{count} selected",
+    "selectionSummary": "Permission coverage",
+    "basicsSection": "Role details",
+    "basicsSectionHint": "Name and description for this access level.",
+    "permissionsSection": "Permission set",
+    "permissionsSectionHint": "Choose what this role can do across modules.",
+    "descriptionPlaceholder": "Short summary of who should use this role",
+    "searchPermissions": "Search permissions",
+    "searchPermissionsPlaceholder": "Search by name or description…",
+    "noPermissionsMatch": "No permissions match your search.",
+    "selectRemaining": "Select rest",
+    "userCountLabel": "{count} users assigned",
+    "backToList": "Back to roles",
+    "superAdminLocked": "SUPER_ADMIN permissions cannot be modified.",
+    "emptyTitle": "No roles yet",
+    "emptyDescription": "Create a custom role to get started.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenDescription": "You do not have permission to manage roles.",
+    "notFoundTitle": "Role not found",
+    "notFoundDescription": "This role does not exist or was deleted."
   },
   "auditLogs": {
     "title": "Audit logs",

@@ -8,8 +8,8 @@ import {
 import * as argon2 from 'argon2';
 
 import {
-  PERMISSIONS,
-  ROLE_NAMES,
+  createAppAbility,
+  isSuperAdminRole,
   SORT_ORDERS,
   USER_SORT_FIELDS,
   type ICreateUserInput,
@@ -18,7 +18,6 @@ import {
   type IUpdateUserInput,
   type IUser,
   type IUserListQuery,
-  type TRoleName,
 } from '@jaryan/shared';
 
 import {
@@ -38,6 +37,7 @@ interface IUserRoleRecord {
 interface IUserRecord {
   readonly id: string;
   readonly email: string;
+  readonly passwordHash: string;
   readonly firstName: string;
   readonly lastName: string;
   readonly roleId: string;
@@ -82,7 +82,7 @@ export class UsersService {
 
     return roles.map((role) => ({
       id: role.id,
-      name: role.name as TRoleName,
+      name: role.name,
       description: role.description,
     }));
   }
@@ -94,6 +94,7 @@ export class UsersService {
     await this.assertEmailAvailable(email);
 
     const role = await this.resolveRole(input.roleId);
+    this.assertCanAssignRole(actor, role.name);
     const passwordHash = await this.hashPassword(input.password);
 
     const recordInput: ICreateUserRecordInput = {
@@ -154,16 +155,30 @@ export class UsersService {
 
     if (input.roleId !== undefined) {
       nextRole = await this.resolveRole(input.roleId);
+      this.assertCanAssignRole(actor, nextRole.name);
+    }
+
+    if (isSuperAdminRole(existing.role.name) && !isSuperAdminRole(actor.role)) {
+      if (isRoleChanging || isDeactivating) {
+        throw new ForbiddenException('Only super admins can modify super admin accounts');
+      }
     }
 
     if (
-      existing.role.name === ROLE_NAMES.SUPER_ADMIN &&
+      isSuperAdminRole(existing.role.name) &&
       (isRoleChanging || isDeactivating)
     ) {
       await this.assertNotLastSuperAdmin(id);
     }
 
     let email = existing.email;
+    const isEmailChanging =
+      input.email !== undefined && input.email.trim().toLowerCase() !== existing.email;
+    const isPasswordChanging = Boolean(input.password);
+
+    if (isSelf && (isEmailChanging || isPasswordChanging)) {
+      await this.assertCurrentPassword(existing.passwordHash, input.currentPassword);
+    }
 
     if (input.email !== undefined) {
       email = input.email.trim().toLowerCase();
@@ -218,7 +233,11 @@ export class UsersService {
       throw new NotFoundException('User not found');
     }
 
-    if (existing.role.name === ROLE_NAMES.SUPER_ADMIN) {
+    if (isSuperAdminRole(existing.role.name) && !isSuperAdminRole(actor.role)) {
+      throw new ForbiddenException('Only super admins can delete super admin accounts');
+    }
+
+    if (isSuperAdminRole(existing.role.name)) {
       await this.assertNotLastSuperAdmin(id);
     }
 
@@ -255,8 +274,31 @@ export class UsersService {
       return;
     }
 
-    if (!actor.permissions.includes(PERMISSIONS.USERS_MANAGE_ROLES)) {
+    if (!createAppAbility(actor).can('manageRoles', 'User')) {
       throw new ForbiddenException('You are not allowed to manage user roles');
+    }
+  }
+
+  private assertCanAssignRole(actor: IAuthenticatedUser, roleName: string): void {
+    if (isSuperAdminRole(roleName) && !isSuperAdminRole(actor.role)) {
+      throw new ForbiddenException('Only super admins can assign the SUPER_ADMIN role');
+    }
+  }
+
+  private async assertCurrentPassword(
+    passwordHash: string,
+    currentPassword: string | undefined,
+  ): Promise<void> {
+    if (!currentPassword) {
+      throw new BadRequestException(
+        'Current password is required to change email or password',
+      );
+    }
+
+    const isValid = await argon2.verify(passwordHash, currentPassword);
+
+    if (!isValid) {
+      throw new ForbiddenException('Current password is incorrect');
     }
   }
 
@@ -299,7 +341,7 @@ export class UsersService {
       roleId: user.roleId,
       role: {
         id: user.role.id,
-        name: user.role.name as TRoleName,
+        name: user.role.name,
       },
       isActive: user.isActive,
       createdAt: user.createdAt.toISOString(),

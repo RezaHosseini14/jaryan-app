@@ -1,17 +1,15 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 
-import { PERMISSIONS } from '@jaryan/shared';
-
 import { AuditLogsService } from './audit-logs.service';
 import { ListAuditLogsDto } from './dto/list-audit-logs.dto';
-import { RequirePermissions } from '@/shared/decorators/auth.decorators';
+import { CheckAbility } from '@/shared/decorators/check-ability.decorator';
 
 @Controller('audit-logs')
 export class AuditLogsController {
   constructor(private readonly auditLogsService: AuditLogsService) {}
 
   @Get()
-  @RequirePermissions(PERMISSIONS.AUDIT_READ)
+  @CheckAbility({ action: 'read', subject: 'AuditLog' })
   async findAll(@Query() query: ListAuditLogsDto) {
     const data = await this.auditLogsService.findAll({
       page: query.page,
@@ -31,7 +29,7 @@ export class AuditLogsController {
   }
 
   @Get(':id')
-  @RequirePermissions(PERMISSIONS.AUDIT_READ)
+  @CheckAbility({ action: 'read', subject: 'AuditLog' })
   async findById(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.auditLogsService.findById(id);
 

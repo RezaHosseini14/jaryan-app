@@ -5,7 +5,7 @@ import { Providers } from '@/lib/providers';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 
 import './globals.css';
-import './icons.css';
+import '../fonts/icons/solar.css';
 
 export const metadata: Metadata = {
   title: 'Jaryan',
@@ -18,10 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body
-        className={`${yekanBakh.variable} font-sans antialiased`}
-        suppressHydrationWarning
-      >
+      <body className={`${yekanBakh.variable} font-sans antialiased`} suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -43,7 +43,8 @@ export class EncryptionService implements OnModuleInit {
   }
 
   isEncryptionEnabled(): boolean {
-    return this.isEnabled;
+    // Temporarily force-off — middleware/interceptor also unwired in app.module.
+    return false;
   }
 
   isEncryptionKeyConfigured(): boolean {

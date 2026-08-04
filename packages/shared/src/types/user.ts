@@ -1,8 +1,6 @@
-import type { TRoleName } from './role';
-
 export interface IUserRoleSummary {
   readonly id: string;
-  readonly name: TRoleName;
+  readonly name: string;
 }
 
 export interface IUser {
@@ -58,6 +56,7 @@ export interface ICreateUserInput {
 export interface IUpdateUserInput {
   readonly email?: string;
   readonly password?: string;
+  readonly currentPassword?: string;
   readonly firstName?: string;
   readonly lastName?: string;
   readonly roleId?: string;

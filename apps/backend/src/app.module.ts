@@ -1,6 +1,6 @@
 import { join } from 'path';
 
-import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -15,16 +15,13 @@ import { EventsModule } from './features/events/events.module';
 import { HealthModule } from './features/health/health.module';
 import { InventoryModule } from './features/inventory/inventory.module';
 import { MediaModule } from './features/media/media.module';
+import { RolesModule } from './features/roles/roles.module';
 import { UsersModule } from './features/users/users.module';
 
 import { GlobalExceptionFilter } from './shared/filters/global-exception.filter';
-import { EncryptionMiddleware } from './shared/encryption/encryption.middleware';
 import { EncryptionModule } from './shared/encryption/encryption.module';
-import { EncryptionInterceptor } from './shared/encryption/encryption.interceptor';
 import { JwtAuthGuard } from './shared/guards/jwt-auth.guard';
-import { PermissionsGuard } from './shared/guards/permissions.guard';
-import { RolesGuard } from './shared/guards/roles.guard';
-import { OwnershipGuard } from './shared/guards/ownership.guard';
+import { CaslGuard } from './shared/guards/casl.guard';
 import { LoggingInterceptor } from './shared/interceptors/logging.interceptor';
 import { ResponseMappingInterceptor } from './shared/interceptors/response-mapping.interceptor';
 import { PrismaModule } from './shared/prisma/prisma.module';
@@ -55,6 +52,7 @@ import { RedisModule } from './shared/redis/redis.module';
     EventsModule,
     InventoryModule,
     MediaModule,
+    RolesModule,
     UsersModule,
     HealthModule,
   ],
@@ -69,24 +67,13 @@ import { RedisModule } from './shared/redis/redis.module';
     },
     {
       provide: APP_GUARD,
-      useClass: PermissionsGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: RolesGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: OwnershipGuard,
+      useClass: CaslGuard,
     },
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: EncryptionInterceptor,
-    },
+    // EncryptionInterceptor intentionally unwired — re-enable with EncryptionMiddleware when needed.
     {
       provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
@@ -97,10 +84,4 @@ import { RedisModule } from './shared/redis/redis.module';
     },
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer): void {
-    consumer
-      .apply(EncryptionMiddleware)
-      .forRoutes({ path: '*', method: RequestMethod.ALL });
-  }
-}
+export class AppModule {}

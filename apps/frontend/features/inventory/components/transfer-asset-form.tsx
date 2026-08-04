@@ -103,7 +103,7 @@ export function TransferAssetForm({
                 options={availableWarehouses.map((warehouse) => ({
                   value: warehouse.id,
                   label: `${warehouse.name} (${warehouse.code})`,
-                  icon: <Icon name="inventory" className="text-base" />,
+                  icon: <Icon name="box-bold" className="text-base" />,
                 }))}
                 onValueChange={(warehouseId) => {
                   if (warehouseId) {

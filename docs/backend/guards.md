@@ -2,23 +2,22 @@
 
 ## Purpose
 
-Describe authentication, authorization, and ownership guards in the Jaryan backend.
+Describe authentication and authorization guards in the Jaryan backend.
 
 ## Guard Types
 
 | Guard | Purpose |
 |-------|---------|
-| `AuthGuard` | Verify JWT access token |
-| `RolesGuard` | Check user role |
-| `PermissionsGuard` | Check granular permissions |
-| `OwnershipGuard` | Verify resource ownership |
+| `JwtAuthGuard` | Verify JWT access token |
+| `CaslGuard` | Check CASL abilities via `@CheckAbility` |
+| `RolesGuard` | Check user role (rare; prefer CASL) |
+| `ThrottlerGuard` | Rate limiting |
 
 ## Authentication Guard
 
 Every protected route must use an authentication guard:
 
 ```typescript
-@UseGuards(AuthGuard)
 @Get('profile')
 getProfile(@CurrentUser() user: IUser) {
   return this.usersService.getProfile(user.id);
@@ -29,31 +28,42 @@ Never trust client-side authentication state.
 
 ## Authorization Guard
 
-Check permissions before allowing actions:
+Check abilities before allowing actions:
 
 ```typescript
-@UseGuards(AuthGuard, PermissionsGuard)
-@RequirePermissions('events.create')
+@CheckAbility({ action: 'create', subject: 'Event' })
 @Post()
 create(@Body() dto: CreateEventDto) {
   return this.eventsService.create(dto);
 }
 ```
 
+For ownership-aware routes:
+
+```typescript
+@CheckAbility({ action: 'update', subject: 'User', field: 'id', param: 'id' })
+@Patch(':id')
+update(@Param('id') id: string, @Body() dto: UpdateUserDto) { ... }
+```
+
 Never check permissions inside controllers. Always use guards.
 
-## Ownership Guard
+## Ownership
 
-Some actions require ownership verification:
+Ownership rules are defined in `@jaryan/shared/src/authorization/create-app-ability.ts` and enforced in services where needed:
 
-- Users editing their own profile
-- Content creators editing their own content
+- Users with `users.update` can update any user
+- Admins can update any user even without `users.update`
+- Other users can update only their own profile
+- Self email/password changes require `currentPassword`
+- Only `SUPER_ADMIN` can assign, demote, deactivate, or delete `SUPER_ADMIN` users
+- Media delete requires `media.delete` plus being the uploader (or an admin role)
 
 ## Rules
 
 - Guards run before the controller method
-- Combine guards as needed: `AuthGuard` + `PermissionsGuard`
-- Reuse existing guards — never create duplicate authorization logic
+- Combine guards as needed: `JwtAuthGuard` + `CaslGuard` (both registered globally)
+- Reuse shared CASL rules — never create duplicate authorization logic
 - Return `401` for authentication failures, `403` for authorization failures
 
 ## Related Documents

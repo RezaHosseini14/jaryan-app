@@ -10,7 +10,7 @@ export type {
   IUpdateUserInput,
 } from './user';
 
-export type { IRole, IPermission, TRoleName } from './role';
+export type { IRole, IPermission, TRoleName, IRoleDetail, ICreateRoleInput, IUpdateRoleInput } from './role';
 export type { IAuthTokens, ILoginResponse } from './auth';
 export type { IAuditLog, IAuditLogUser, IAuditLogListQuery } from './audit-log';
 export type {
@@ -27,4 +27,26 @@ export type {
   ICreateEventInput,
   IUpdateEventInput,
 } from './event';
-export type { IMedia } from './media';
+export type { IMedia, IMediaUploadBatchData, IMediaUploadItemResult } from './media';
+export type { IEncryptedEnvelope } from './encryption';
+export type {
+  AssetStatus,
+  AssetSortField,
+  AssetCategorySortField,
+  WarehouseSortField,
+  IAsset,
+  IAssetListQuery,
+  IAssetCategory,
+  IAssetCategoryListQuery,
+  ICreateAssetCategoryInput,
+  IUpdateAssetCategoryInput,
+  ICreateAssetInput,
+  IUpdateAssetInput,
+  IAssetTransfer,
+  IAssetTransferListQuery,
+  ITransferAssetInput,
+  IWarehouse,
+  IWarehouseListQuery,
+  ICreateWarehouseInput,
+  IUpdateWarehouseInput,
+} from './inventory';

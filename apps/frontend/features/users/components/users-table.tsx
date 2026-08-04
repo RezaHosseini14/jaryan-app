@@ -8,11 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
   Table,
+  TableActions,
   TableBody,
   TableCell,
   TableHead,
   TableHeaderCell,
   TableRow,
+  tableActionLinkClassName,
 } from '@/components/ui/table';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
@@ -81,7 +83,7 @@ export function UsersTable({
               <TableCell className="text-muted-foreground">{userItem.email}</TableCell>
               <TableCell>
                 <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                  {t(`roles.${userItem.role.name}`)}
+                  {t(`roles.${userItem.role.name}`, userItem.role.name)}
                 </span>
               </TableCell>
               <TableCell>
@@ -102,15 +104,15 @@ export function UsersTable({
                 {formatDateTime(userItem.createdAt, locale)}
               </TableCell>
               <TableCell>
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <TableActions>
                   {canUpdate ? (
                     <Tooltip content={editLabel}>
                       <Link
                         href={withLocale(locale, `/dashboard/users/${userItem.id}/edit`)}
                         aria-label={editLabel}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-transparent transition-colors hover:bg-muted"
+                        className={tableActionLinkClassName}
                       >
-                        <Icon name="edit" className="text-base" />
+                        <Icon name="pen-new-square-bold" className="text-base" />
                       </Link>
                     </Tooltip>
                   ) : null}
@@ -126,7 +128,7 @@ export function UsersTable({
                         onClick={() => onToggleActive(userItem)}
                       >
                         <Icon
-                          name={userItem.isActive ? 'eye-closed' : 'eye'}
+                          name={userItem.isActive ? 'eye-closed-bold' : 'eye-bold'}
                           className="text-base"
                         />
                       </Button>
@@ -143,11 +145,11 @@ export function UsersTable({
                         aria-label={deleteLabel}
                         onClick={() => onDelete(userItem.id)}
                       >
-                        <Icon name="delete" className="text-base" />
+                        <Icon name="trash-bin-trash-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
-                </div>
+                </TableActions>
               </TableCell>
             </TableRow>
           );

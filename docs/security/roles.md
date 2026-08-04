@@ -2,40 +2,43 @@
 
 ## Purpose
 
-Define the role hierarchy and responsibilities in the Jaryan RBAC system.
+Define system and custom roles used for authorization.
 
-## Roles
+## System Roles
 
-| Role | Description |
-|------|-------------|
-| `SUPER_ADMIN` | Full system access. Manages all modules, users, and settings. |
-| `ADMIN` | Institute administration. Manages users, content, and most operations. |
-| `ACCOUNTANT` | Financial operations. Manages expenses, income, petty cash, and reports. |
-| `EVENT_MANAGER` | Event content management. Creates, edits, and publishes events and related content. |
-| `INVENTORY_MANAGER` | Inventory and asset management. Manages warehouses, assets, and transfers. |
-| `USER` | Standard user access. Limited to own profile and assigned resources. |
+| Role | Notes |
+|------|-------|
+| `SUPER_ADMIN` | Full access; permission set is locked; only this role may assign/manage other `SUPER_ADMIN` users |
+| `ADMIN` | Broad admin access; permissions editable; cannot assign `SUPER_ADMIN` |
+| `ACCOUNTANT` | Accounting-focused |
+| `EVENT_MANAGER` | Events-focused |
+| `INVENTORY_MANAGER` | Inventory-focused |
+| `USER` | Minimal defaults |
 
-## Role Hierarchy
+System roles cannot be deleted. Their names are reserved and cannot be reused for custom roles.
 
-```
-SUPER_ADMIN
-  └── ADMIN
-        ├── ACCOUNTANT
-        ├── EVENT_MANAGER
-        ├── INVENTORY_MANAGER
-        └── USER
-```
+## Custom Roles
 
-Higher roles inherit permissions of lower roles where appropriate.
+Admins with `users.manage-roles` can create roles with any combination of catalog permissions.
 
-## Assignment Rules
+Examples:
 
-- Each user has exactly one primary role
-- Role assignment is managed by `ADMIN` or `SUPER_ADMIN`
-- Role changes must be audited
-- Never hardcode role checks in business logic — use the permission system
+- `EVENT_EDITOR` → `events.read`, `events.update`
+- `INVENTORY_VIEWER` → `inventory.read`
+
+API:
+
+- `GET /roles`, `GET /roles/:id`
+- `POST /roles`, `PATCH /roles/:id`, `DELETE /roles/:id`
+- `GET /permissions` (checkbox catalog)
+
+Admin UI: `/dashboard/roles`
+
+## Session Note
+
+Changing a role’s permissions does not revoke existing JWTs. Users receive the updated set on the next login or refresh.
 
 ## Related Documents
 
-- [Authorization](../api/authorization.md)
 - [Permissions](./permissions.md)
+- [Authorization](../api/authorization.md)

@@ -18,6 +18,8 @@ Request → Decryption (middleware) → Validation → Business Logic → Respon
 
 ## Application Payload Encryption
 
+Currently unwired from the request pipeline (`EncryptionMiddleware` / `EncryptionInterceptor` not registered in `app.module`). Shared encryption code remains. Re-wire + set `API_ENCRYPTION_ENABLED=true` to activate.
+
 When `API_ENCRYPTION_ENABLED=true` and `API_ENCRYPTION_KEY` is set:
 
 | Layer | Behavior |

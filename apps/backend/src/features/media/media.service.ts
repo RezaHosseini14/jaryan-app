@@ -3,6 +3,7 @@ import { extname } from 'path';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   HttpException,
   Inject,
   Injectable,
@@ -15,6 +16,7 @@ import type { Response } from 'express';
 
 import {
   getMaxUploadSizeBytesForMimeType,
+  isAdminRole,
   isAllowedEventMediaMimeType,
   normalizeMediaFilename,
   resolveMediaTypeFromMime,
@@ -31,6 +33,7 @@ import {
   type IStorageGetRange,
   type IStorageProvider,
 } from './storage/storage.interface';
+import type { IAuthenticatedUser } from '@/shared/types/auth.types';
 
 const MIME_TO_EXTENSION: Readonly<Record<string, string>> = {
   'image/jpeg': '.jpg',
@@ -123,11 +126,15 @@ export class MediaService {
     return { items, succeeded, failures };
   }
 
-  async deleteMedia(id: string): Promise<void> {
+  async deleteMedia(id: string, actor: IAuthenticatedUser): Promise<void> {
     const mediaRecord = await this.mediaRepository.findById(id);
 
     if (!mediaRecord) {
       throw new NotFoundException('Media not found');
+    }
+
+    if (!isAdminRole(actor.role) && mediaRecord.uploadedById !== actor.id) {
+      throw new ForbiddenException('You can only delete media you uploaded');
     }
 
     const blockingReferenceCount = await this.mediaRepository.countBlockingReferences(id);

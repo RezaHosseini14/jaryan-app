@@ -12,16 +12,12 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PERMISSIONS } from '@jaryan/shared';
-
 import { CreateUserDto } from './dto/create-user.dto';
 import { ListUsersDto } from './dto/list-users.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
-import {
-  CurrentUser,
-  RequirePermissions,
-} from '@/shared/decorators/auth.decorators';
+import { CheckAbility } from '@/shared/decorators/check-ability.decorator';
+import { CurrentUser } from '@/shared/decorators/auth.decorators';
 import type { IAuthenticatedUser } from '@/shared/types/auth.types';
 
 @Controller('users')
@@ -29,7 +25,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('roles')
-  @RequirePermissions(PERMISSIONS.USERS_READ)
+  @CheckAbility({ action: 'read', subject: 'User' })
   async listRoles() {
     const data = await this.usersService.listRoles();
 
@@ -40,7 +36,7 @@ export class UsersController {
   }
 
   @Get()
-  @RequirePermissions(PERMISSIONS.USERS_READ)
+  @CheckAbility({ action: 'read', subject: 'User' })
   async findAll(@Query() query: ListUsersDto) {
     const data = await this.usersService.findAll({
       page: query.page,
@@ -59,7 +55,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  @RequirePermissions(PERMISSIONS.USERS_READ)
+  @CheckAbility({ action: 'read', subject: 'User' })
   async findById(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.usersService.findById(id);
 
@@ -70,7 +66,7 @@ export class UsersController {
   }
 
   @Post()
-  @RequirePermissions(PERMISSIONS.USERS_CREATE)
+  @CheckAbility({ action: 'create', subject: 'User' })
   async create(
     @Body() body: CreateUserDto,
     @CurrentUser() user: IAuthenticatedUser,
@@ -84,7 +80,7 @@ export class UsersController {
   }
 
   @Patch(':id')
-  @RequirePermissions(PERMISSIONS.USERS_UPDATE)
+  @CheckAbility({ action: 'update', subject: 'User', field: 'id', param: 'id' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateUserDto,
@@ -100,7 +96,7 @@ export class UsersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions(PERMISSIONS.USERS_DELETE)
+  @CheckAbility({ action: 'delete', subject: 'User' })
   async remove(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: IAuthenticatedUser,

@@ -12,9 +12,16 @@ const ENV_ENCRYPTION_ENABLED = isEncryptionEnabledFlag(
   process.env.NEXT_PUBLIC_API_ENCRYPTION_ENABLED,
 );
 
+/** Temporarily force-off until payload encryption is re-enabled in app.module. */
+const IS_ENCRYPTION_TEMPORARILY_DISABLED = true;
+
 let runtimeEncryptionEnabled: boolean | null = null;
 
 export function isApiEncryptionEnabled(): boolean {
+  if (IS_ENCRYPTION_TEMPORARILY_DISABLED) {
+    return false;
+  }
+
   const isEnabled = runtimeEncryptionEnabled ?? ENV_ENCRYPTION_ENABLED;
   return isEnabled && ENCRYPTION_KEY.trim().length > 0;
 }

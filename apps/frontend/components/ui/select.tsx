@@ -388,7 +388,7 @@ export function Select<T extends string = string>({
         <span className="truncate">{option.label}</span>
       </span>
       {state.isSelected ? (
-        <Icon name="check" className="ms-2 shrink-0 text-sm opacity-90" />
+        <Icon name="check-circle-bold" className="ms-2 shrink-0 text-sm opacity-90" />
       ) : null}
     </>
   );
@@ -471,7 +471,7 @@ export function Select<T extends string = string>({
                 close();
               }}
             >
-              <Icon name="close" className={CLEAR_ICON_SIZE_CLASSES[size]} />
+              <Icon name="close-circle-bold" className={CLEAR_ICON_SIZE_CLASSES[size]} />
             </button>
           ) : null}
         </div>

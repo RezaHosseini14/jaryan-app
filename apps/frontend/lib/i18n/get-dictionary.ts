@@ -13,9 +13,13 @@ export interface IDictionary {
   readonly about: IDictionarySection;
   readonly auth: IDictionarySection;
   readonly roles: IDictionarySection;
+  readonly roleDescriptions?: IDictionarySection;
+  readonly permissionGroups?: IDictionarySection;
+  readonly permissions?: IDictionarySection;
   readonly dashboard: IDictionarySection;
   readonly dashboardEvents: IDictionarySection;
   readonly dashboardUsers: IDictionarySection;
+  readonly dashboardRoles?: IDictionarySection;
   readonly dashboardInventory?: IDictionarySection;
   readonly auditLogs: IDictionarySection;
   readonly footer: IDictionarySection;

@@ -20,24 +20,24 @@ interface IActivityItem {
 
 const ACTIVITY_ITEMS: readonly IActivityItem[] = [
   {
-    icon: 'events',
+    icon: 'calendar-bold',
     titleKey: 'home.activityCeremoniesTitle',
     descriptionKey: 'home.activityCeremoniesDescription',
   },
   {
-    icon: 'users',
+    icon: 'users-group-rounded-bold',
     titleKey: 'home.activityConferencesTitle',
     descriptionKey: 'home.activityConferencesDescription',
     delayClass: 'home-reveal-delay-1',
   },
   {
-    icon: 'audios-bold-duotone',
+    icon: 'music-library-2-bold-duotone',
     titleKey: 'home.activityMusicTitle',
     descriptionKey: 'home.activityMusicDescription',
     delayClass: 'home-reveal-delay-2',
   },
   {
-    icon: 'videos-bold-duotone',
+    icon: 'video-library-bold-duotone',
     titleKey: 'home.activityVideoTitle',
     descriptionKey: 'home.activityVideoDescription',
     delayClass: 'home-reveal-delay-3',

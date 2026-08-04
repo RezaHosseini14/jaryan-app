@@ -5,6 +5,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { useState, type ReactNode } from 'react';
 
 import { ThemeProvider } from '@/components/layout/theme-provider';
+import { AbilityProvider } from '@/features/auth/context/ability-provider';
 import { store } from '@/store';
 
 interface IProvidersProps {
@@ -27,7 +28,9 @@ export function Providers({ children }: IProvidersProps) {
   return (
     <ReduxProvider store={store}>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <AbilityProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </AbilityProvider>
       </QueryClientProvider>
     </ReduxProvider>
   );

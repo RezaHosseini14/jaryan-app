@@ -53,17 +53,17 @@ export function EventsFilters({ values, onChange, onReset }: IEventsFiltersProps
             {
               value: CONTENT_STATUSES.DRAFT,
               label: t('dashboardEvents.statusDraft'),
-              icon: <Icon name="edit" className="text-base" />,
+              icon: <Icon name="pen-new-square-bold" className="text-base" />,
             },
             {
               value: CONTENT_STATUSES.PUBLISHED,
               label: t('dashboardEvents.statusPublished'),
-              icon: <Icon name="publish" className="text-base" />,
+              icon: <Icon name="upload-minimalistic-bold" className="text-base" />,
             },
             {
               value: CONTENT_STATUSES.ARCHIVED,
               label: t('dashboardEvents.statusArchived'),
-              icon: <Icon name="archive" className="text-base" />,
+              icon: <Icon name="archive-bold" className="text-base" />,
             },
           ]}
           onValueChange={(status) =>

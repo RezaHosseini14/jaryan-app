@@ -31,7 +31,8 @@
     "mainNavigation": "منوی اصلی",
     "dashboardNavigation": "منوی داشبورد",
     "auditLogs": "لاگ‌های حسابرسی",
-    "users": "کاربران"
+    "users": "کاربران",
+    "roles": "نقش‌ها"
   },
   "home": {
     "title": "مؤسسه فرهنگی جریان",
@@ -97,6 +98,67 @@
     "EVENT_MANAGER": "مدیر رویداد",
     "INVENTORY_MANAGER": "مدیر انبار",
     "USER": "کاربر"
+  },
+  "roleDescriptions": {
+    "SUPER_ADMIN": "دسترسی کامل به تمام بخش‌های سیستم",
+    "ADMIN": "مدیریت مؤسسه و بیشتر عملیات‌ها",
+    "ACCOUNTANT": "سوابق مالی و جریان‌های حسابداری",
+    "EVENT_MANAGER": "ایجاد، ویرایش و انتشار رویدادها",
+    "INVENTORY_MANAGER": "مدیریت انبارها، دارایی‌ها و انتقال‌ها",
+    "USER": "دسترسی محدود برای کاربران عادی"
+  },
+  "permissionGroups": {
+    "events": "رویدادها",
+    "inventory": "انبار",
+    "accounting": "حسابداری",
+    "media": "رسانه",
+    "users": "کاربران",
+    "settings": "تنظیمات",
+    "audit": "حسابرسی",
+    "other": "سایر"
+  },
+  "permissions": {
+    "events": {
+      "read": "مشاهده رویدادها",
+      "create": "ایجاد رویداد",
+      "update": "ویرایش رویدادها",
+      "delete": "حذف رویدادها",
+      "publish": "انتشار و آرشیو رویدادها"
+    },
+    "inventory": {
+      "read": "مشاهده انبار",
+      "create": "ایجاد دارایی و انبار",
+      "update": "ویرایش اقلام انبار",
+      "delete": "حذف اقلام انبار",
+      "manage": "انتقال و مدیریت کامل انبار",
+      "export": "خروجی گزارش‌های انبار"
+    },
+    "accounting": {
+      "view": "مشاهده سوابق مالی",
+      "create": "ایجاد سوابق مالی",
+      "edit": "ویرایش سوابق مالی",
+      "delete": "حذف سوابق مالی",
+      "approve": "تأیید درخواست‌های مالی",
+      "export": "خروجی گزارش‌های مالی"
+    },
+    "media": {
+      "upload": "آپلود فایل رسانه",
+      "delete": "حذف فایل رسانه"
+    },
+    "users": {
+      "read": "مشاهده کاربران",
+      "create": "ایجاد کاربر",
+      "update": "ویرایش کاربران",
+      "delete": "غیرفعال‌سازی کاربران",
+      "manage-roles": "مدیریت نقش‌ها و دسترسی‌ها"
+    },
+    "settings": {
+      "read": "مشاهده تنظیمات مؤسسه",
+      "update": "به‌روزرسانی تنظیمات مؤسسه"
+    },
+    "audit": {
+      "read": "مشاهده لاگ‌های حسابرسی"
+    }
   },
   "dashboard": {
     "title": "داشبورد",
@@ -228,6 +290,9 @@
     "password": "رمز عبور",
     "passwordOptionalHint": "برای حفظ رمز فعلی خالی بگذارید.",
     "passwordMinLength": "رمز عبور باید حداقل ۸ کاراکتر باشد.",
+    "currentPassword": "رمز عبور فعلی",
+    "currentPasswordHint": "برای تغییر ایمیل یا رمز عبور الزامی است.",
+    "currentPasswordRequired": "برای تغییر ایمیل یا رمز عبور، رمز فعلی لازم است.",
     "role": "نقش",
     "allRoles": "همه نقش‌ها",
     "status": "وضعیت",
@@ -264,6 +329,58 @@
     "pageLabel": "صفحه",
     "previousPage": "قبلی",
     "nextPage": "بعدی"
+  },
+  "dashboardRoles": {
+    "titlePage": "مدیریت نقش‌ها",
+    "title": "نقش‌ها و دسترسی‌ها",
+    "subtitle": "نقش سفارشی بسازید و سطح دسترسی‌ها را انتخاب کنید.",
+    "name": "نام نقش",
+    "namePlaceholder": "EVENT_EDITOR",
+    "nameHint": "از فرمت UPPER_SNAKE_CASE استفاده کنید. نام نقش‌های سیستمی رزرو شده است.",
+    "nameRequired": "نام نقش الزامی است.",
+    "nameInvalidFormat": "نام نقش باید به صورت UPPER_SNAKE_CASE باشد (حروف انگلیسی، عدد و زیرخط).",
+    "descriptionRequired": "توضیحات الزامی است.",
+    "permissionsRequired": "حداقل یک دسترسی را انتخاب کنید.",
+    "description": "توضیحات",
+    "permissions": "دسترسی‌ها",
+    "users": "کاربران",
+    "type": "نوع",
+    "systemBadge": "سیستمی",
+    "customBadge": "سفارشی",
+    "actions": "عملیات",
+    "create": "نقش جدید",
+    "createTitle": "ایجاد نقش",
+    "createSubtitle": "نام و دسترسی‌های این نقش را مشخص کنید.",
+    "edit": "ویرایش",
+    "editTitle": "ویرایش نقش",
+    "editSubtitle": "توضیحات و مجموعه دسترسی‌ها را به‌روز کنید.",
+    "createSubmit": "ایجاد نقش",
+    "updateSubmit": "ذخیره تغییرات",
+    "cancel": "انصراف",
+    "delete": "حذف",
+    "deleteConfirm": "آیا از حذف این نقش مطمئن هستید؟",
+    "selectGroup": "انتخاب همه",
+    "deselectGroup": "لغو همه",
+    "selectedCount": "{count} انتخاب‌شده",
+    "selectionSummary": "پوشش دسترسی",
+    "basicsSection": "جزئیات نقش",
+    "basicsSectionHint": "نام و توضیح این سطح دسترسی.",
+    "permissionsSection": "مجموعه دسترسی‌ها",
+    "permissionsSectionHint": "مشخص کنید این نقش در هر ماژول چه کاری می‌تواند بکند.",
+    "descriptionPlaceholder": "خلاصه کوتاه برای کاربرد این نقش",
+    "searchPermissions": "جستجوی دسترسی‌ها",
+    "searchPermissionsPlaceholder": "جستجو بر اساس نام یا توضیحات…",
+    "noPermissionsMatch": "دسترسی‌ای با این جستجو پیدا نشد.",
+    "selectRemaining": "انتخاب باقی‌مانده",
+    "userCountLabel": "{count} کاربر اختصاص داده شده",
+    "backToList": "بازگشت به نقش‌ها",
+    "superAdminLocked": "دسترسی‌های SUPER_ADMIN قابل تغییر نیست.",
+    "emptyTitle": "هنوز نقشی نیست",
+    "emptyDescription": "اولین نقش سفارشی را ایجاد کنید.",
+    "forbiddenTitle": "دسترسی مجاز نیست",
+    "forbiddenDescription": "شما مجوز مدیریت نقش‌ها را ندارید.",
+    "notFoundTitle": "نقش پیدا نشد",
+    "notFoundDescription": "این نقش وجود ندارد یا حذف شده است."
   },
   "auditLogs": {
     "title": "لاگ‌های حسابرسی",

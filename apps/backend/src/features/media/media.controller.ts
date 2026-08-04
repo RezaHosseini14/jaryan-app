@@ -19,7 +19,6 @@ import type { Request, Response } from 'express';
 import {
   MAX_MEDIA_UPLOAD_FILE_COUNT,
   MAX_MEDIA_UPLOAD_SIZE_BYTES,
-  PERMISSIONS,
   type IMediaUploadBatchData,
 } from '@jaryan/shared';
 
@@ -28,10 +27,8 @@ import {
   collectUploadedFiles,
   normalizeSubmittedOriginalNames,
 } from './media-upload.utils';
-import {
-  CurrentUser,
-  RequirePermissions,
-} from '@/shared/decorators/auth.decorators';
+import { CheckAbility } from '@/shared/decorators/check-ability.decorator';
+import { CurrentUser } from '@/shared/decorators/auth.decorators';
 import { Public } from '@/shared/decorators/public.decorator';
 import { SkipEncryption } from '@/shared/decorators/skip-encryption.decorator';
 import type { IAuthenticatedUser } from '@/shared/types/auth.types';
@@ -42,7 +39,7 @@ export class MediaController {
 
   @Post('upload')
   @HttpCode(HttpStatus.CREATED)
-  @RequirePermissions(PERMISSIONS.MEDIA_UPLOAD)
+  @CheckAbility({ action: 'upload', subject: 'Media' })
   @UseInterceptors(
     FileFieldsInterceptor(
       [
@@ -85,9 +82,12 @@ export class MediaController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions(PERMISSIONS.MEDIA_DELETE)
-  async remove(@Param('id', ParseUUIDPipe) id: string) {
-    await this.mediaService.deleteMedia(id);
+  @CheckAbility({ action: 'delete', subject: 'Media' })
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: IAuthenticatedUser,
+  ) {
+    await this.mediaService.deleteMedia(id, user);
 
     return {
       message: 'Media deleted',

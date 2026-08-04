@@ -16,12 +16,12 @@ export function UserAvatar({ firstName, lastName, className }: IUserAvatarProps)
   return (
     <div
       className={cn(
-        'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground ring-2 ring-primary/20',
+        'grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold leading-none text-primary-foreground',
         className,
       )}
       aria-hidden="true"
     >
-      {getInitials(firstName, lastName)}
+      <span className="translate-y-px">{getInitials(firstName, lastName)}</span>
     </div>
   );
 }

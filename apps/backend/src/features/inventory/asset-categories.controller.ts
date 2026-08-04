@@ -12,16 +12,12 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PERMISSIONS } from '@jaryan/shared';
-
 import { AssetCategoriesService } from './asset-categories.service';
 import { CreateAssetCategoryDto } from './dto/create-asset-category.dto';
 import { ListAssetCategoriesDto } from './dto/list-asset-categories.dto';
 import { UpdateAssetCategoryDto } from './dto/update-asset-category.dto';
-import {
-  CurrentUser,
-  RequirePermissions,
-} from '@/shared/decorators/auth.decorators';
+import { CheckAbility } from '@/shared/decorators/check-ability.decorator';
+import { CurrentUser } from '@/shared/decorators/auth.decorators';
 import type { IAuthenticatedUser } from '@/shared/types/auth.types';
 
 @Controller('asset-categories')
@@ -29,7 +25,7 @@ export class AssetCategoriesController {
   constructor(private readonly assetCategoriesService: AssetCategoriesService) {}
 
   @Get()
-  @RequirePermissions(PERMISSIONS.INVENTORY_READ)
+  @CheckAbility({ action: 'read', subject: 'AssetCategory' })
   async findAll(@Query() query: ListAssetCategoriesDto) {
     const data = await this.assetCategoriesService.findAll({
       page: query.page,
@@ -46,7 +42,7 @@ export class AssetCategoriesController {
   }
 
   @Get(':id')
-  @RequirePermissions(PERMISSIONS.INVENTORY_READ)
+  @CheckAbility({ action: 'read', subject: 'AssetCategory' })
   async findById(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.assetCategoriesService.findById(id);
 
@@ -57,7 +53,7 @@ export class AssetCategoriesController {
   }
 
   @Post()
-  @RequirePermissions(PERMISSIONS.INVENTORY_CREATE)
+  @CheckAbility({ action: 'create', subject: 'AssetCategory' })
   async create(
     @Body() body: CreateAssetCategoryDto,
     @CurrentUser() user: IAuthenticatedUser,
@@ -71,7 +67,7 @@ export class AssetCategoriesController {
   }
 
   @Patch(':id')
-  @RequirePermissions(PERMISSIONS.INVENTORY_UPDATE)
+  @CheckAbility({ action: 'update', subject: 'AssetCategory' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateAssetCategoryDto,
@@ -87,7 +83,7 @@ export class AssetCategoriesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions(PERMISSIONS.INVENTORY_DELETE)
+  @CheckAbility({ action: 'delete', subject: 'AssetCategory' })
   async remove(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: IAuthenticatedUser,

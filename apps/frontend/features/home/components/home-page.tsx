@@ -31,7 +31,7 @@ function formatEventDate(startDate: string | null, locale: string): string {
 }
 
 interface IHomeFeatureCardProps {
-  readonly icon: 'events' | 'gallery' | 'users';
+  readonly icon: 'calendar-bold' | 'gallery-bold' | 'users-group-rounded-bold';
   readonly title: string;
   readonly description: string;
   readonly href: string;
@@ -87,7 +87,7 @@ function HomeFeatureCard({
         >
           {actionLabel}
           <Icon
-            name="caret"
+            name="alt-arrow-down-bold"
             className="text-xs transition-transform group-hover:translate-x-0.5 rtl:-rotate-90 rtl:group-hover:-translate-x-0.5"
           />
         </Link>
@@ -162,7 +162,7 @@ export function HomePage() {
 
         <div className="home-bento mt-14">
           <HomeFeatureCard
-            icon="events"
+            icon="calendar-bold"
             title={t('home.eventsTitle')}
             description={t('home.eventsDescription')}
             href={withLocale(locale, '/events')}
@@ -173,7 +173,7 @@ export function HomePage() {
             className="home-bento__events"
           />
           <HomeFeatureCard
-            icon="gallery"
+            icon="gallery-bold"
             title={t('home.articlesTitle')}
             description={t('home.articlesDescription')}
             href={withLocale(locale, '/articles')}
@@ -184,7 +184,7 @@ export function HomePage() {
             className="home-bento__articles"
           />
           <HomeFeatureCard
-            icon="users"
+            icon="users-group-rounded-bold"
             title={t('home.aboutTitle')}
             description={t('home.aboutDescription')}
             href={withLocale(locale, '/about')}
@@ -221,7 +221,7 @@ export function HomePage() {
           >
             <div className="space-y-3">
               <span className="home-section-kicker home-section-kicker--inline">
-                <Icon name="events" className="text-sm" />
+                <Icon name="calendar-bold" className="text-sm" />
                 {t('nav.events')}
               </span>
               <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">{t('home.featuredTitle')}</h2>
@@ -229,7 +229,7 @@ export function HomePage() {
             </div>
             <Link href={withLocale(locale, '/events')} className="home-link-pill shrink-0">
               {t('home.viewAllEvents')}
-              <Icon name="caret" className="text-xs rotate-90 rtl:-rotate-90" />
+              <Icon name="alt-arrow-down-bold" className="text-xs rotate-90 rtl:-rotate-90" />
             </Link>
           </div>
 

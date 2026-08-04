@@ -155,7 +155,7 @@ export function WarehouseForm({
                 options={users.map((user) => ({
                   value: user.id,
                   label: `${user.firstName} ${user.lastName}`,
-                  icon: <Icon name="users" className="text-base" />,
+                  icon: <Icon name="users-group-rounded-bold" className="text-base" />,
                 }))}
                 onValueChange={(managerId) => field.onChange(managerId ?? '')}
               />
@@ -176,12 +176,12 @@ export function WarehouseForm({
                   {
                     value: 'true',
                     label: t('dashboardInventory.statusActive'),
-                    icon: <Icon name="eye" className="text-base" />,
+                    icon: <Icon name="eye-bold" className="text-base" />,
                   },
                   {
                     value: 'false',
                     label: t('dashboardInventory.statusInactive'),
-                    icon: <Icon name="eye-closed" className="text-base" />,
+                    icon: <Icon name="eye-closed-bold" className="text-base" />,
                   },
                 ]}
                 onValueChange={(isActive) => {

@@ -12,16 +12,12 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { PERMISSIONS } from '@jaryan/shared';
-
 import { CreateEventDto } from './dto/create-event.dto';
 import { ListEventsDto } from './dto/list-events.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { EventsService } from './events.service';
-import {
-  CurrentUser,
-  RequirePermissions,
-} from '@/shared/decorators/auth.decorators';
+import { CheckAbility } from '@/shared/decorators/check-ability.decorator';
+import { CurrentUser } from '@/shared/decorators/auth.decorators';
 import { Public } from '@/shared/decorators/public.decorator';
 import type { IAuthenticatedUser } from '@/shared/types/auth.types';
 
@@ -60,7 +56,7 @@ export class EventsController {
   }
 
   @Get()
-  @RequirePermissions(PERMISSIONS.EVENTS_READ)
+  @CheckAbility({ action: 'read', subject: 'Event' })
   async findAll(@Query() query: ListEventsDto) {
     const data = await this.eventsService.findAll({
       page: query.page,
@@ -80,7 +76,7 @@ export class EventsController {
   }
 
   @Get(':id')
-  @RequirePermissions(PERMISSIONS.EVENTS_READ)
+  @CheckAbility({ action: 'read', subject: 'Event' })
   async findById(@Param('id', ParseUUIDPipe) id: string) {
     const data = await this.eventsService.findById(id);
 
@@ -91,7 +87,7 @@ export class EventsController {
   }
 
   @Post()
-  @RequirePermissions(PERMISSIONS.EVENTS_CREATE)
+  @CheckAbility({ action: 'create', subject: 'Event' })
   async create(
     @Body() body: CreateEventDto,
     @CurrentUser() user: IAuthenticatedUser,
@@ -105,7 +101,7 @@ export class EventsController {
   }
 
   @Patch(':id')
-  @RequirePermissions(PERMISSIONS.EVENTS_UPDATE)
+  @CheckAbility({ action: 'update', subject: 'Event' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateEventDto,
@@ -120,7 +116,7 @@ export class EventsController {
   }
 
   @Post(':id/publish')
-  @RequirePermissions(PERMISSIONS.EVENTS_PUBLISH)
+  @CheckAbility({ action: 'publish', subject: 'Event' })
   async publish(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: IAuthenticatedUser,
@@ -134,7 +130,7 @@ export class EventsController {
   }
 
   @Post(':id/archive')
-  @RequirePermissions(PERMISSIONS.EVENTS_PUBLISH)
+  @CheckAbility({ action: 'publish', subject: 'Event' })
   async archive(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: IAuthenticatedUser,
@@ -149,7 +145,7 @@ export class EventsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions(PERMISSIONS.EVENTS_DELETE)
+  @CheckAbility({ action: 'delete', subject: 'Event' })
   async remove(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: IAuthenticatedUser,

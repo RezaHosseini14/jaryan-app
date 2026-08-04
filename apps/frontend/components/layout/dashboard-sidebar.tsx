@@ -5,13 +5,11 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { PERMISSIONS } from '@jaryan/shared';
-
 import { BrandLogo } from '@/components/layout/brand-logo';
 import { SidebarNavLink } from '@/components/layout/sidebar-nav-link';
 import { UserProfileMenu } from '@/components/layout/user-profile-menu';
 import type { IconName } from '@/components/ui/icon';
-import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
+import { useAppAbility } from '@/features/auth/hooks/use-app-ability';
 import { getLocaleDirection } from '@/lib/i18n/config';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
 import { withLocale } from '@/lib/i18n/paths';
@@ -33,10 +31,10 @@ export function DashboardSidebar() {
   const isSidebarOpen = useAppSelector((state) => state.sidebar.isOpen);
   const { t, locale } = useTranslations();
   const direction = getLocaleDirection(locale);
-  const { data: currentUser } = useCurrentUser();
-  const canManageUsers = currentUser?.role.permissions.includes(PERMISSIONS.USERS_READ) ?? false;
-  const canManageInventory =
-    currentUser?.role.permissions.includes(PERMISSIONS.INVENTORY_READ) ?? false;
+  const ability = useAppAbility();
+  const canManageUsers = ability.can('read', 'User');
+  const canManageRoles = ability.can('manageRoles', 'User');
+  const canManageInventory = ability.can('read', 'Asset');
 
   const sidebarLinks = useMemo(() => {
     const links: Array<{
@@ -48,13 +46,13 @@ export function DashboardSidebar() {
       {
         href: withLocale(locale, '/dashboard'),
         label: t('nav.overview'),
-        iconName: 'overview',
+        iconName: 'widget-2-outline',
         isExact: true,
       },
       {
         href: withLocale(locale, '/dashboard/events'),
         label: t('nav.events'),
-        iconName: 'events',
+        iconName: 'calendar-outline',
         isExact: false,
       },
     ];
@@ -63,7 +61,7 @@ export function DashboardSidebar() {
       links.push({
         href: withLocale(locale, '/dashboard/inventory'),
         label: t('nav.inventory'),
-        iconName: 'inventory',
+        iconName: 'box-outline',
         isExact: false,
       });
     }
@@ -71,7 +69,7 @@ export function DashboardSidebar() {
     links.push({
       href: withLocale(locale, '/dashboard/accounting'),
       label: t('nav.accounting'),
-      iconName: 'accounting',
+      iconName: 'wallet-money-outline',
       isExact: false,
     });
 
@@ -79,7 +77,16 @@ export function DashboardSidebar() {
       links.push({
         href: withLocale(locale, '/dashboard/users'),
         label: t('nav.users'),
-        iconName: 'users',
+        iconName: 'users-group-rounded-outline',
+        isExact: false,
+      });
+    }
+
+    if (canManageRoles) {
+      links.push({
+        href: withLocale(locale, '/dashboard/roles'),
+        label: t('nav.roles'),
+        iconName: 'settings-outline',
         isExact: false,
       });
     }
@@ -88,19 +95,19 @@ export function DashboardSidebar() {
       {
         href: withLocale(locale, '/dashboard/settings'),
         label: t('nav.settings'),
-        iconName: 'settings',
+        iconName: 'settings-outline',
         isExact: false,
       },
       {
         href: withLocale(locale, '/dashboard/audit-logs'),
         label: t('nav.auditLogs'),
-        iconName: 'audit',
+        iconName: 'clipboard-list-outline',
         isExact: false,
       },
     );
 
     return links;
-  }, [canManageInventory, canManageUsers, locale, t]);
+  }, [canManageInventory, canManageRoles, canManageUsers, locale, t]);
 
   const mobileHiddenClass =
     direction === 'rtl' ? 'max-md:translate-x-[120%]' : 'max-md:-translate-x-[120%]';

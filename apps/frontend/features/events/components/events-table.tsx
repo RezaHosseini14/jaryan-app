@@ -8,11 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import {
   Table,
+  TableActions,
   TableBody,
   TableCell,
   TableHead,
   TableHeaderCell,
   TableRow,
+  tableActionLinkClassName,
 } from '@/components/ui/table';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
@@ -126,15 +128,15 @@ export function EventsTable({
                 {formatDateTime(eventItem.updatedAt, locale)}
               </TableCell>
               <TableCell>
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <TableActions>
                   {canUpdate ? (
                     <Tooltip content={editLabel}>
                       <Link
                         href={withLocale(locale, `/dashboard/events/${eventItem.id}/edit`)}
                         aria-label={editLabel}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-transparent transition-colors hover:bg-muted"
+                        className={tableActionLinkClassName}
                       >
-                        <Icon name="edit" className="text-base" />
+                        <Icon name="pen-new-square-bold" className="text-base" />
                       </Link>
                     </Tooltip>
                   ) : null}
@@ -149,7 +151,7 @@ export function EventsTable({
                         aria-label={publishLabel}
                         onClick={() => onPublish(eventItem.id)}
                       >
-                        <Icon name="publish" className="text-base" />
+                        <Icon name="upload-minimalistic-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
@@ -164,7 +166,7 @@ export function EventsTable({
                         aria-label={archiveLabel}
                         onClick={() => onArchive(eventItem.id)}
                       >
-                        <Icon name="archive" className="text-base" />
+                        <Icon name="archive-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
@@ -179,11 +181,11 @@ export function EventsTable({
                         aria-label={deleteLabel}
                         onClick={() => onDelete(eventItem.id)}
                       >
-                        <Icon name="delete" className="text-base" />
+                        <Icon name="trash-bin-trash-bold" className="text-base" />
                       </Button>
                     </Tooltip>
                   ) : null}
-                </div>
+                </TableActions>
               </TableCell>
             </TableRow>
           );

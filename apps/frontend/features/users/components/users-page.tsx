@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react';
 
 import Link from 'next/link';
 
-import { PERMISSIONS, type IUser, type IUserListQuery } from '@jaryan/shared';
+import { type IUser, type IUserListQuery } from '@jaryan/shared';
 
+import { useAppAbility } from '@/features/auth/hooks/use-app-ability';
 import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
 import { UsersFilters, type IUsersFilterValues } from '@/features/users/components/users-filters';
 import { UsersTable } from '@/features/users/components/users-table';
@@ -31,25 +32,18 @@ const DEFAULT_FILTERS: IUsersFilterValues = {
 
 const PAGE_SIZE = 20;
 
-function hasPermission(
-  permissions: ReadonlyArray<string> | undefined,
-  permission: string,
-): boolean {
-  return permissions?.includes(permission) ?? false;
-}
-
 export function UsersPage() {
   const { t, locale } = useTranslations();
   const { data: currentUser } = useCurrentUser();
+  const ability = useAppAbility();
   const [filters, setFilters] = useState<IUsersFilterValues>(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [pendingActionId, setPendingActionId] = useState<string | null>(null);
 
-  const permissions = currentUser?.role.permissions;
-  const canRead = hasPermission(permissions, PERMISSIONS.USERS_READ);
-  const canCreate = hasPermission(permissions, PERMISSIONS.USERS_CREATE);
-  const canUpdate = hasPermission(permissions, PERMISSIONS.USERS_UPDATE);
-  const canDelete = hasPermission(permissions, PERMISSIONS.USERS_DELETE);
+  const canRead = ability.can('read', 'User');
+  const canCreate = ability.can('create', 'User');
+  const canUpdate = ability.can('update', 'User');
+  const canDelete = ability.can('delete', 'User');
 
   const query = useMemo<IUserListQuery>(
     () => ({
