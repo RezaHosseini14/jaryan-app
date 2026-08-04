@@ -3,14 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
-import { AuthRepository } from './auth.repository';
+import { AccessTokenRevocationService } from './access-token-revocation.service';
 import type { IAuthenticatedUser, IJwtPayload } from '@/shared/types/auth.types';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
-    private readonly authRepository: AuthRepository,
+    private readonly accessTokenRevocationService: AccessTokenRevocationService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -19,18 +19,33 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: IJwtPayload): Promise<IAuthenticatedUser> {
-    const user = await this.authRepository.findUserById(payload.sub);
+  validate(payload: IJwtPayload): IAuthenticatedUser {
+    if (
+      !payload.sub ||
+      !payload.email ||
+      !payload.firstName ||
+      !payload.lastName ||
+      !payload.role ||
+      !payload.roleId ||
+      !Array.isArray(payload.permissions)
+    ) {
+      throw new UnauthorizedException('Invalid access token');
+    }
 
-    if (!user) {
-      throw new UnauthorizedException('User not found');
+    if (
+      this.accessTokenRevocationService.isUserSessionRevoked(payload.sub, payload.iat)
+    ) {
+      throw new UnauthorizedException('Session revoked');
     }
 
     return {
-      id: user.id,
-      email: user.email,
-      role: user.role.name,
-      permissions: user.role.permissions.map((rp) => rp.permission.name),
+      id: payload.sub,
+      email: payload.email,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      role: payload.role,
+      roleId: payload.roleId,
+      permissions: payload.permissions,
     };
   }
 }

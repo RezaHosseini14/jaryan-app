@@ -5,7 +5,7 @@ import { AppModule } from './app.module';
 import { createValidationPipe } from './shared/pipes/validation.pipe';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
   const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:3000';
 

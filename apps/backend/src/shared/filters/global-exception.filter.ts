@@ -6,12 +6,15 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type { Request, Response } from 'express';
 
 import { ENCRYPTION_HEADER, type IApiErrorResponse } from '@jaryan/shared';
 
 import { EncryptionService } from '@/shared/encryption/encryption.service';
 import { shouldSkipEncryptionResponse } from '@/shared/encryption/encryption.utils';
+
+const TRANSIENT_PRISMA_CODES = new Set(['P1001', 'P1002', 'P1008', 'P1017']);
 
 @Catch()
 @Injectable()
@@ -37,6 +40,19 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       return;
     }
 
+    if (this.isTransientDatabaseError(exception)) {
+      console.error('Database unavailable:', exception);
+
+      const errorBody: IApiErrorResponse = {
+        success: false,
+        message: 'Database temporarily unavailable. Please retry.',
+        data: null,
+      };
+
+      this.sendResponse(response, request, HttpStatus.SERVICE_UNAVAILABLE, errorBody);
+      return;
+    }
+
     console.error('Unhandled exception:', exception);
 
     const errorBody: IApiErrorResponse = {
@@ -46,6 +62,17 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     };
 
     this.sendResponse(response, request, HttpStatus.INTERNAL_SERVER_ERROR, errorBody);
+  }
+
+  private isTransientDatabaseError(exception: unknown): boolean {
+    if (exception instanceof Prisma.PrismaClientInitializationError) {
+      return true;
+    }
+
+    return (
+      exception instanceof Prisma.PrismaClientKnownRequestError &&
+      TRANSIENT_PRISMA_CODES.has(exception.code)
+    );
   }
 
   private sendResponse(

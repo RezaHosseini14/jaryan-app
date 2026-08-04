@@ -11,6 +11,7 @@ import { minioConfig } from './config/minio.config';
 import { storageConfig } from './config/storage.config';
 import { AuditLogsModule } from './features/audit-logs/audit-logs.module';
 import { AuthModule } from './features/auth/auth.module';
+import { DashboardModule } from './features/dashboard/dashboard.module';
 import { EventsModule } from './features/events/events.module';
 import { HealthModule } from './features/health/health.module';
 import { InventoryModule } from './features/inventory/inventory.module';
@@ -27,6 +28,8 @@ import { ResponseMappingInterceptor } from './shared/interceptors/response-mappi
 import { PrismaModule } from './shared/prisma/prisma.module';
 import { RedisModule } from './shared/redis/redis.module';
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -38,17 +41,21 @@ import { RedisModule } from './shared/redis/redis.module';
       ],
       load: [appConfig, jwtConfig, redisConfig, minioConfig, storageConfig, encryptionConfig],
     }),
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60000,
-        limit: 100,
-      },
-    ]),
+    ThrottlerModule.forRoot({
+      skipIf: () => !isProduction,
+      throttlers: [
+        {
+          ttl: 60_000,
+          limit: 100,
+        },
+      ],
+    }),
     PrismaModule,
     RedisModule,
     EncryptionModule,
     AuthModule,
     AuditLogsModule,
+    DashboardModule,
     EventsModule,
     InventoryModule,
     MediaModule,
@@ -69,10 +76,14 @@ import { RedisModule } from './shared/redis/redis.module';
       provide: APP_GUARD,
       useClass: CaslGuard,
     },
-    {
-      provide: APP_GUARD,
-      useClass: ThrottlerGuard,
-    },
+    ...(isProduction
+      ? [
+          {
+            provide: APP_GUARD,
+            useClass: ThrottlerGuard,
+          },
+        ]
+      : []),
     // EncryptionInterceptor intentionally unwired — re-enable with EncryptionMiddleware when needed.
     {
       provide: APP_INTERCEPTOR,

@@ -86,12 +86,10 @@ export class AuthController {
   }
 
   @Get('me')
-  async getProfile(@CurrentUser() user: IAuthenticatedUser) {
-    const profile = await this.authService.getProfile(user.id);
-
+  getProfile(@CurrentUser() user: IAuthenticatedUser) {
     return {
       message: 'Profile retrieved',
-      data: profile,
+      data: this.authService.getProfileFromAuthUser(user),
     };
   }
 

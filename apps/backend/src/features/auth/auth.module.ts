@@ -5,6 +5,7 @@ import { PassportModule } from '@nestjs/passport';
 
 import { AuditLogsModule } from '@/features/audit-logs/audit-logs.module';
 
+import { AccessTokenRevocationService } from './access-token-revocation.service';
 import { AuthController } from './auth.controller';
 import { AuthRepository } from './auth.repository';
 import { AuthService } from './auth.service';
@@ -27,7 +28,13 @@ import { RefreshTokenRevocationService } from './refresh-token-revocation.servic
     AuditLogsModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthRepository, JwtStrategy, RefreshTokenRevocationService],
-  exports: [AuthService, JwtStrategy],
+  providers: [
+    AuthService,
+    AuthRepository,
+    JwtStrategy,
+    RefreshTokenRevocationService,
+    AccessTokenRevocationService,
+  ],
+  exports: [AuthService, JwtStrategy, AccessTokenRevocationService],
 })
 export class AuthModule {}

@@ -3,24 +3,43 @@ import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/shared/prisma/prisma.service';
 
-const userWithRoleInclude = {
+const userAuthSelect = {
+  id: true,
+  email: true,
+  passwordHash: true,
+  firstName: true,
+  lastName: true,
+  roleId: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
+  deletedAt: true,
   role: {
-    include: {
+    select: {
+      id: true,
+      name: true,
       permissions: {
-        include: { permission: true },
+        select: {
+          permission: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
       },
     },
   },
 } as const;
 
 type IUserWithRole = Prisma.UserGetPayload<{
-  include: typeof userWithRoleInclude;
+  select: typeof userAuthSelect;
 }>;
 
 type IRefreshTokenWithUser = Prisma.RefreshTokenGetPayload<{
   include: {
     user: {
-      include: typeof userWithRoleInclude;
+      select: typeof userAuthSelect;
     };
   };
 }>;
@@ -30,16 +49,16 @@ export class AuthRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async findUserByEmail(email: string): Promise<IUserWithRole | null> {
-    return this.prisma.user.findUnique({
+    return this.prisma.user.findFirst({
       where: { email, deletedAt: null },
-      include: userWithRoleInclude,
+      select: userAuthSelect,
     });
   }
 
   async findUserById(id: string): Promise<IUserWithRole | null> {
-    return this.prisma.user.findUnique({
+    return this.prisma.user.findFirst({
       where: { id, deletedAt: null, isActive: true },
-      include: userWithRoleInclude,
+      select: userAuthSelect,
     });
   }
 
@@ -54,7 +73,7 @@ export class AuthRepository {
       where: { token },
       include: {
         user: {
-          include: userWithRoleInclude,
+          select: userAuthSelect,
         },
       },
     });

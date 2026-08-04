@@ -3,75 +3,35 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 
-import { CONTENT_STATUSES, type IAuditLog } from '@jaryan/shared';
+import type { IDashboardActivityTrendPoint } from '@jaryan/shared';
 
-import { useAuditLogs } from '@/features/audit-logs/hooks/use-audit-logs';
-import { useAuthSession } from '@/features/auth/hooks/use-auth-session';
-import { useAppAbility } from '@/features/auth/hooks/use-app-ability';
-import { useCurrentUser } from '@/features/auth/hooks/use-current-user';
 import {
   ActivityTrendChart,
   DashboardChartsSkeleton,
   EventsStatusChart,
 } from '@/features/dashboard/components/dashboard-charts';
-import { useEvents } from '@/features/events/hooks/use-events';
-import { useUsers } from '@/features/users/hooks/use-users';
+import { DashboardStatCardSkeleton } from '@/features/dashboard/components/dashboard-overview-skeleton';
+import { useDashboardOverview } from '@/features/dashboard/hooks/use-dashboard-overview';
 import { Icon, type IconName } from '@/components/ui/icon';
-import { Shimmer } from '@/components/ui/shimmer';
 import { useTranslations } from '@/lib/i18n/dictionary-provider';
 import { withLocale } from '@/lib/i18n/paths';
 import { cn } from '@/lib/utils';
-
-function isQueryInitialLoading(isEnabled: boolean, isPending: boolean, data: unknown): boolean {
-  return isEnabled && isPending && data === undefined;
-}
 
 function formatNumber(value: number, locale: string): string {
   return new Intl.NumberFormat(locale).format(value);
 }
 
-function buildActivityTrend(
-  auditLogs: ReadonlyArray<IAuditLog>,
+function formatActivityTrend(
+  points: ReadonlyArray<IDashboardActivityTrendPoint>,
   locale: string,
 ): { labels: Array<string>; values: Array<number> } {
-  const dayCount = 7;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const toLocalDayKey = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
-  const dayKeys: Array<string> = [];
-  const labels: Array<string> = [];
-  const counts = new Map<string, number>();
-
-  for (let offset = dayCount - 1; offset >= 0; offset -= 1) {
-    const day = new Date(today);
-    day.setDate(today.getDate() - offset);
-    const key = toLocalDayKey(day);
-    dayKeys.push(key);
-    counts.set(key, 0);
-    labels.push(
-      new Intl.DateTimeFormat(locale, {
-        weekday: 'short',
-      }).format(day),
-    );
-  }
-
-  for (const auditLog of auditLogs) {
-    const key = toLocalDayKey(new Date(auditLog.createdAt));
-    if (counts.has(key)) {
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-  }
-
   return {
-    labels,
-    values: dayKeys.map((key) => counts.get(key) ?? 0),
+    labels: points.map((point) =>
+      new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(
+        new Date(`${point.date}T00:00:00`),
+      ),
+    ),
+    values: points.map((point) => point.count),
   };
 }
 
@@ -82,7 +42,6 @@ interface IStatCardProps {
   readonly description?: string;
   readonly accentClassName: string;
   readonly href?: string;
-  readonly isLoading?: boolean;
 }
 
 function StatCard({
@@ -92,7 +51,6 @@ function StatCard({
   description,
   accentClassName,
   href,
-  isLoading = false,
 }: IStatCardProps) {
   const content = (
     <div
@@ -121,13 +79,9 @@ function StatCard({
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-          {isLoading ? (
-            <Shimmer className="h-6 w-12 rounded-md sm:h-7 sm:w-14" aria-hidden="true" />
-          ) : (
-            <p className="truncate text-xl font-bold leading-none tabular-nums tracking-tight sm:text-2xl">
-              {value}
-            </p>
-          )}
+          <p className="truncate text-xl font-bold leading-none tabular-nums tracking-tight sm:text-2xl">
+            {value}
+          </p>
           <div className="mt-1 flex min-w-0 items-center gap-x-1.5 overflow-hidden text-sm leading-tight">
             <span className="shrink-0 font-medium text-foreground">{label}</span>
             {description ? (
@@ -161,86 +115,26 @@ function StatCard({
 
 export function DashboardOverviewPage() {
   const { t, locale } = useTranslations();
-  const { isSessionReady, isAuthenticated } = useAuthSession();
-  const { data: currentUser, isPending: isUserPending } = useCurrentUser();
-  const ability = useAppAbility();
+  const { data: overview, isPending } = useDashboardOverview();
 
-  const canReadEvents = ability.can('read', 'Event');
-  const canReadUsers = ability.can('read', 'User');
-  const canReadAudit = ability.can('read', 'AuditLog');
-
-  const eventsTotalQuery = useEvents({ page: 1, limit: 1 }, canReadEvents);
-  const eventsPublishedQuery = useEvents(
-    {
-      page: 1,
-      limit: 1,
-      status: CONTENT_STATUSES.PUBLISHED,
-    },
-    canReadEvents,
-  );
-  const eventsDraftQuery = useEvents(
-    {
-      page: 1,
-      limit: 1,
-      status: CONTENT_STATUSES.DRAFT,
-    },
-    canReadEvents,
-  );
-  const eventsArchivedQuery = useEvents(
-    {
-      page: 1,
-      limit: 1,
-      status: CONTENT_STATUSES.ARCHIVED,
-    },
-    canReadEvents,
-  );
-
-  const usersQuery = useUsers({ page: 1, limit: 1, isActive: true }, canReadUsers);
-  const auditTotalQuery = useAuditLogs({ page: 1, limit: 1 }, canReadAudit);
-  const activityTrendQuery = useAuditLogs({ page: 1, limit: 100 }, canReadAudit);
-
-  const isUserLoading =
-    !isSessionReady || isUserPending || (isAuthenticated && currentUser === undefined);
-
-  const isEventsTotalLoading =
-    isUserLoading ||
-    isQueryInitialLoading(canReadEvents, eventsTotalQuery.isPending, eventsTotalQuery.data);
-  const isEventsPublishedLoading =
-    isUserLoading ||
-    isQueryInitialLoading(canReadEvents, eventsPublishedQuery.isPending, eventsPublishedQuery.data);
-  const isEventsDraftLoading =
-    isUserLoading ||
-    isQueryInitialLoading(canReadEvents, eventsDraftQuery.isPending, eventsDraftQuery.data);
-  const isEventsArchivedLoading =
-    isUserLoading ||
-    isQueryInitialLoading(canReadEvents, eventsArchivedQuery.isPending, eventsArchivedQuery.data);
-  const isUsersLoading =
-    isUserLoading || isQueryInitialLoading(canReadUsers, usersQuery.isPending, usersQuery.data);
-  const isAuditTotalLoading =
-    isUserLoading ||
-    isQueryInitialLoading(canReadAudit, auditTotalQuery.isPending, auditTotalQuery.data);
-  const isActivityTrendLoading = isQueryInitialLoading(
-    canReadAudit,
-    activityTrendQuery.isPending,
-    activityTrendQuery.data,
-  );
-
-  const publishedCount = eventsPublishedQuery.data?.totalItems ?? 0;
-  const draftCount = eventsDraftQuery.data?.totalItems ?? 0;
-  const archivedCount = eventsArchivedQuery.data?.totalItems ?? 0;
+  const eventsStats = overview?.stats.events ?? null;
+  const activeUsers = overview?.stats.activeUsers ?? null;
+  const auditLogsTotal = overview?.stats.auditLogsTotal ?? null;
+  const eventsByStatus = overview?.charts.eventsByStatus ?? null;
+  const activityTrendPoints = overview?.charts.activityTrend ?? null;
 
   const activityTrend = useMemo(
-    () => buildActivityTrend(activityTrendQuery.data?.items ?? [], locale),
-    [activityTrendQuery.data?.items, locale],
+    () => formatActivityTrend(activityTrendPoints ?? [], locale),
+    [activityTrendPoints, locale],
   );
 
-  const isChartsLoading =
-    isUserLoading ||
-    (canReadEvents &&
-      (isEventsPublishedLoading || isEventsDraftLoading || isEventsArchivedLoading)) ||
-    (canReadAudit && isActivityTrendLoading);
+  const hasEventsStats = eventsStats !== null;
+  const hasUsersStats = activeUsers !== null;
+  const hasAuditStats = auditLogsTotal !== null;
+  const hasEventsChart = eventsByStatus !== null;
+  const hasActivityChart = activityTrendPoints !== null;
 
-  const shouldShowChartsSection = isUserLoading || canReadEvents || canReadAudit;
+  const shouldShowChartsSection = isPending || hasEventsChart || hasActivityChart;
 
   const statCards: Array<{
     readonly key: string;
@@ -250,120 +144,119 @@ export function DashboardOverviewPage() {
     readonly description?: string;
     readonly accentClassName: string;
     readonly href?: string;
-    readonly isLoading: boolean;
   }> = [];
 
-  if (isUserLoading || canReadEvents) {
+  if (hasEventsStats) {
     statCards.push(
       {
         key: 'events-total',
         iconName: 'calendar-bold-duotone',
         label: t('dashboard.statsTotalEvents'),
-        value: eventsTotalQuery.data?.totalItems ?? 0,
+        value: eventsStats.total,
         description: t('dashboard.statsTotalEventsHint'),
         accentClassName: 'bg-primary',
         href: withLocale(locale, '/dashboard/events'),
-        isLoading: isEventsTotalLoading,
       },
       {
         key: 'events-published',
         iconName: 'upload-minimalistic-bold-duotone',
         label: t('dashboard.statsPublishedEvents'),
-        value: publishedCount,
+        value: eventsStats.published,
         accentClassName: 'bg-emerald-600',
         href: withLocale(locale, '/dashboard/events'),
-        isLoading: isEventsPublishedLoading,
       },
       {
         key: 'events-draft',
         iconName: 'pen-new-square-bold-duotone',
         label: t('dashboard.statsDraftEvents'),
-        value: draftCount,
+        value: eventsStats.draft,
         accentClassName: 'bg-amber-500',
         href: withLocale(locale, '/dashboard/events'),
-        isLoading: isEventsDraftLoading,
       },
     );
   }
 
-  if (isUserLoading || canReadUsers) {
+  if (hasUsersStats) {
     statCards.push({
       key: 'users',
       iconName: 'users-group-rounded-bold-duotone',
       label: t('dashboard.statsActiveUsers'),
-      value: usersQuery.data?.totalItems ?? 0,
+      value: activeUsers,
       description: t('dashboard.statsActiveUsersHint'),
       accentClassName: 'bg-sky-600',
       href: withLocale(locale, '/dashboard/users'),
-      isLoading: isUsersLoading,
     });
   }
 
-  if (isUserLoading || canReadAudit) {
+  if (hasAuditStats) {
     statCards.push({
       key: 'audit',
       iconName: 'clipboard-list-bold-duotone',
       label: t('dashboard.statsAuditLogs'),
-      value: auditTotalQuery.data?.totalItems ?? 0,
+      value: auditLogsTotal,
       description: t('dashboard.statsAuditLogsHint'),
       accentClassName: 'bg-violet-600',
       href: withLocale(locale, '/dashboard/audit-logs'),
-      isLoading: isAuditTotalLoading,
     });
   }
 
   return (
     <div className="space-y-8">
-      <section aria-busy={statCards.some((card) => card.isLoading)}>
+      <section aria-busy={isPending}>
         <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           <Icon name="widget-2-bold" className="text-base" />
           {t('dashboard.statsTitle')}
         </h2>
-        <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 min-[1536px]:grid-cols-4">
-          {statCards.map((card) => (
-            <StatCard
-              key={card.key}
-              iconName={card.iconName}
-              label={card.label}
-              value={formatNumber(card.value, locale)}
-              description={card.description}
-              accentClassName={card.accentClassName}
-              href={card.href}
-              isLoading={card.isLoading}
-            />
-          ))}
-        </div>
+        {isPending ? (
+          <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 min-[1536px]:grid-cols-4">
+            <DashboardStatCardSkeleton stagger={1} />
+            <DashboardStatCardSkeleton stagger={2} />
+            <DashboardStatCardSkeleton stagger={3} />
+            <DashboardStatCardSkeleton stagger={4} />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 min-[1536px]:grid-cols-4">
+            {statCards.map((card) => (
+              <StatCard
+                key={card.key}
+                iconName={card.iconName}
+                label={card.label}
+                value={formatNumber(card.value, locale)}
+                description={card.description}
+                accentClassName={card.accentClassName}
+                href={card.href}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {shouldShowChartsSection ? (
-        <section aria-busy={isChartsLoading}>
+        <section aria-busy={isPending}>
           <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             <Icon name="widget-2-bold" className="text-base" />
             {t('dashboard.chartsTitle')}
           </h2>
-          {isUserLoading ? (
+          {isPending ? (
             <DashboardChartsSkeleton />
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
-              {canReadEvents ? (
+              {hasEventsChart && eventsByStatus ? (
                 <EventsStatusChart
                   title={t('dashboard.chartEventsStatusTitle')}
-                  published={publishedCount}
-                  draft={draftCount}
-                  archived={archivedCount}
+                  published={eventsByStatus.published}
+                  draft={eventsByStatus.draft}
+                  archived={eventsByStatus.archived}
                   publishedLabel={t('dashboardEvents.statusPublished')}
                   draftLabel={t('dashboardEvents.statusDraft')}
                   archivedLabel={t('dashboardEvents.statusArchived')}
                   totalLabel={t('dashboard.chartEventsTotalLabel')}
                   emptyLabel={t('dashboard.chartEventsEmpty')}
                   locale={locale}
-                  isLoading={
-                    isEventsPublishedLoading || isEventsDraftLoading || isEventsArchivedLoading
-                  }
                 />
               ) : null}
 
-              {canReadAudit ? (
+              {hasActivityChart ? (
                 <ActivityTrendChart
                   title={t('dashboard.chartActivityTitle')}
                   labels={activityTrend.labels}
@@ -371,7 +264,6 @@ export function DashboardOverviewPage() {
                   seriesName={t('dashboard.chartActivitySeries')}
                   emptyLabel={t('dashboard.chartActivityEmpty')}
                   locale={locale}
-                  isLoading={isActivityTrendLoading}
                 />
               ) : null}
             </div>

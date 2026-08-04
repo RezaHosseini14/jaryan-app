@@ -1,7 +1,13 @@
 export interface IJwtPayload {
   readonly sub: string;
+  readonly email: string;
+  readonly firstName: string;
+  readonly lastName: string;
   readonly role: string;
+  readonly roleId: string;
   readonly permissions: ReadonlyArray<string>;
+  readonly iat?: number;
+  readonly exp?: number;
 }
 
 export interface IRefreshJwtPayload {
@@ -21,6 +27,9 @@ export interface IRefreshJwtPayload {
 export interface IAuthenticatedUser {
   readonly id: string;
   readonly email: string;
+  readonly firstName: string;
+  readonly lastName: string;
   readonly role: string;
+  readonly roleId: string;
   readonly permissions: ReadonlyArray<string>;
 }

@@ -14,6 +14,13 @@ export type { IRole, IPermission, TRoleName, IRoleDetail, ICreateRoleInput, IUpd
 export type { IAuthTokens, ILoginResponse } from './auth';
 export type { IAuditLog, IAuditLogUser, IAuditLogListQuery } from './audit-log';
 export type {
+  IDashboardEventsStats,
+  IDashboardActivityTrendPoint,
+  IDashboardOverviewStats,
+  IDashboardOverviewCharts,
+  IDashboardOverview,
+} from './dashboard';
+export type {
   ContentStatus,
   EventSortField,
   MediaType,

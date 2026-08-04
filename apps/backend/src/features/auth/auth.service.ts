@@ -56,10 +56,10 @@ export class AuthService {
 
     const permissions = user.role.permissions.map((rp) => rp.permission.name);
     const profile = this.mapUserProfile(user, permissions);
-    const accessToken = this.generateAccessToken(user.id, user.role.name, permissions);
+    const accessToken = this.generateAccessToken(profile);
     const refreshToken = this.generateRefreshToken(profile);
 
-    await this.auditLogsService.create({
+    void this.auditLogsService.create({
       action: 'auth.login',
       entityType: 'User',
       entityId: user.id,
@@ -105,8 +105,7 @@ export class AuthService {
     }
 
     const profile = this.mapProfileFromRefreshPayload(payload);
-    const permissions = [...payload.permissions];
-    const accessToken = this.generateAccessToken(payload.sub, payload.role, permissions);
+    const accessToken = this.generateAccessToken(profile);
     const newRefreshToken = this.generateRefreshToken(profile);
 
     return {
@@ -125,13 +124,35 @@ export class AuthService {
       this.revokeRefreshToken(refreshToken);
     }
 
-    await this.auditLogsService.create({
+    void this.auditLogsService.create({
       action: 'auth.logout',
       entityType: 'User',
       entityId: userId,
       userId,
       ipAddress,
     });
+  }
+
+  getProfileFromAuthUser(user: {
+    readonly id: string;
+    readonly email: string;
+    readonly firstName: string;
+    readonly lastName: string;
+    readonly role: string;
+    readonly roleId: string;
+    readonly permissions: ReadonlyArray<string>;
+  }): IUserProfile {
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: {
+        id: user.roleId,
+        name: user.role,
+        permissions: [...user.permissions],
+      },
+    };
   }
 
   async getProfile(userId: string): Promise<IUserProfile> {
@@ -183,7 +204,7 @@ export class AuthService {
 
     const permissions = user.role.permissions.map((rp) => rp.permission.name);
     const profile = this.mapUserProfile(user, permissions);
-    const accessToken = this.generateAccessToken(user.id, user.role.name, permissions);
+    const accessToken = this.generateAccessToken(profile);
 
     return {
       accessToken,
@@ -208,15 +229,15 @@ export class AuthService {
     void this.blacklistToken(refreshToken);
   }
 
-  private generateAccessToken(
-    userId: string,
-    role: string,
-    permissions: ReadonlyArray<string>,
-  ): string {
+  private generateAccessToken(profile: IUserProfile): string {
     const payload: IJwtPayload = {
-      sub: userId,
-      role,
-      permissions,
+      sub: profile.id,
+      email: profile.email,
+      firstName: profile.firstName,
+      lastName: profile.lastName,
+      role: profile.role.name,
+      roleId: profile.role.id,
+      permissions: profile.role.permissions,
     };
 
     return this.jwtService.sign(payload);

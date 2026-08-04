@@ -26,6 +26,7 @@ import {
   type IListUsersInput,
   type IUpdateUserRecordInput,
 } from './users.repository';
+import { AccessTokenRevocationService } from '@/features/auth/access-token-revocation.service';
 import { AuditLogsService } from '@/features/audit-logs/audit-logs.service';
 import type { IAuthenticatedUser } from '@/shared/types/auth.types';
 
@@ -52,6 +53,7 @@ export class UsersService {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly auditLogsService: AuditLogsService,
+    private readonly accessTokenRevocationService: AccessTokenRevocationService,
   ) {}
 
   async findAll(query: IUserListQuery): Promise<IPaginatedResponse<IUser>> {
@@ -202,6 +204,7 @@ export class UsersService {
 
     if (input.password || isDeactivating || isRoleChanging) {
       await this.usersRepository.revokeRefreshTokens(id);
+      this.accessTokenRevocationService.revokeUserSessions(id);
     }
 
     await this.auditLogsService.create({
@@ -242,6 +245,7 @@ export class UsersService {
     }
 
     const user = await this.usersRepository.softDelete(id);
+    this.accessTokenRevocationService.revokeUserSessions(id);
 
     await this.auditLogsService.create({
       action: 'users.delete',

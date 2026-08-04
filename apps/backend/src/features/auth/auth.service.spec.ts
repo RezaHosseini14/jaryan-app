@@ -183,6 +183,32 @@ describe('AuthService', () => {
     });
   });
 
+  describe('getProfileFromAuthUser', () => {
+    it('should_map_authenticated_user_to_profile', () => {
+      const profile = service.getProfileFromAuthUser({
+        id: 'user-1',
+        email: 'test@jaryan.local',
+        firstName: 'Test',
+        lastName: 'User',
+        role: 'ADMIN',
+        roleId: 'role-1',
+        permissions: ['events.read'],
+      });
+
+      expect(profile).toEqual({
+        id: 'user-1',
+        email: 'test@jaryan.local',
+        firstName: 'Test',
+        lastName: 'User',
+        role: {
+          id: 'role-1',
+          name: 'ADMIN',
+          permissions: ['events.read'],
+        },
+      });
+    });
+  });
+
   describe('getProfile', () => {
     it('should_return_user_profile', async () => {
       authRepository.findUserById.mockResolvedValue(mockUser);
